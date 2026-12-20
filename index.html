@@ -209,36 +209,53 @@
       background: var(--sand); color: var(--sand-ink); font-weight: 800;
     }
     .adm-sec-panel { animation: squeezeSlide 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
-    /* === WELCOME SPLASH ANIMATION (like reference video) === */
+    /* === OPENING-DOOR INTRO: doors open FIRST, then welcome appears === */
     #welcomeSplash {
       position: fixed; inset: 0; z-index: 9999;
-      background: linear-gradient(160deg, #f4f7f6 0%, #dce4e1 100%);
+      background: radial-gradient(circle at center, #f4f7f6 0%, #dce4e1 72%);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      overflow: hidden;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      overflow: hidden; perspective: 1200px;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
     }
-    #welcomeSplash.done {
-      opacity: 0; visibility: hidden; pointer-events: none;
+    #welcomeSplash.done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-doors {
+      position: absolute; inset: 0; z-index: 3; display: flex;
+      pointer-events: none; perspective: 1200px;
     }
-    .splash-wipe {
-      position: absolute; top: -15%; left: -120%; width: 140%; height: 130%;
-      background: linear-gradient(135deg, #334a48 0%, #445f5c 100%);
-      transform: skewX(-24deg);
-      animation: diagWipe 1.55s cubic-bezier(0.77, 0, 0.175, 1) forwards;
-      z-index: 1;
+    .splash-door {
+      width: 50%; height: 100%; position: relative;
+      background: linear-gradient(135deg, #263d3a 0%, #3d5653 58%, #526d68 100%);
+      box-shadow: inset 0 0 35px rgba(0,0,0,.16);
     }
-    @keyframes diagWipe {
-      0% { left: -150%; }
-      45% { left: -15%; }
-      100% { left: 120%; }
+    .splash-door.left {
+      transform-origin: left center;
+      animation: doorOpenLeft 1.25s cubic-bezier(.7,0,.2,1) 0.12s forwards;
+      border-right: 2px solid rgba(231,194,159,.8);
+    }
+    .splash-door.right {
+      transform-origin: right center;
+      animation: doorOpenRight 1.25s cubic-bezier(.7,0,.2,1) 0.12s forwards;
+      border-left: 2px solid rgba(231,194,159,.8);
+    }
+    .splash-door:after {
+      content: ""; position: absolute; top: 12%; bottom: 12%; width: 72%;
+      border: 1px solid rgba(231,194,159,.42); border-radius: 8px;
+    }
+    .splash-door.left:after { right: 10%; }
+    .splash-door.right:after { left: 10%; }
+    @keyframes doorOpenLeft {
+      to { transform: rotateY(-105deg); opacity: .12; }
+    }
+    @keyframes doorOpenRight {
+      to { transform: rotateY(105deg); opacity: .12; }
     }
     .splash-content {
-      position: relative; z-index: 2; text-align: center;
-      animation: splashPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      position: relative; z-index: 2; text-align: center; opacity: 0;
+      animation: splashWelcome 0.85s cubic-bezier(.22,1,.36,1) 1.48s forwards;
     }
-    @keyframes splashPop {
-      0% { opacity: 0; transform: scale(0.86) translateY(14px); }
-      60% { opacity: 1; transform: scale(1.03) translateY(-2px); }
+    @keyframes splashWelcome {
+      0% { opacity: 0; transform: scale(.88) translateY(16px); }
+      70% { opacity: 1; transform: scale(1.035) translateY(-2px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
     .splash-logo {
@@ -299,11 +316,14 @@
 <body>
   <!-- WELCOME SPLASH -->
   <div id="welcomeSplash" aria-hidden="true">
-    <div class="splash-wipe"></div>
+    <div class="splash-doors" aria-hidden="true">
+      <div class="splash-door left"></div>
+      <div class="splash-door right"></div>
+    </div>
     <div class="splash-content">
       <img id="splashLogoImg" class="splash-logo" src="" alt="Safa Arabic College" />
       <h1 class="splash-title">WELCOME</h1>
-      <div class="splash-sub">Safa Arabic College Portal</div>
+      <div class="splash-sub">Safa Arabic College</div>
     </div>
   </div>
   <header>
@@ -1955,7 +1975,7 @@
       setTimeout(function() {
         var sp = document.getElementById("welcomeSplash");
         if (sp) sp.classList.add("done");
-      }, 1750);
+      }, 3550);
       var f = document.getElementById("faviconLink");
       if (f) f.href = src;
       var a = document.getElementById("appleIconLink");
