@@ -223,45 +223,70 @@
       background: var(--sand); color: var(--sand-ink); font-weight: 800;
     }
     .adm-sec-panel { animation: squeezeSlide 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
-    /* === OPENING-DOOR INTRO: doors open FIRST, then welcome appears === */
+    /* === 3D BOOK-OPENING INTRO: cover opens smoothly, then welcome appears === */
     #welcomeSplash {
       position: fixed; inset: 0; z-index: 9999;
-      background: radial-gradient(circle at center, #e8f0ec 0%, #c8d8d2 72%);
+      background: radial-gradient(circle at center, #e8f0ec 0%, #c8d8d2 74%);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      overflow: hidden; perspective: 1200px;
+      overflow: hidden; perspective: 1800px;
       transition: opacity 0.55s ease, visibility 0.55s ease;
     }
     #welcomeSplash.done { opacity: 0; visibility: hidden; pointer-events: none; }
-    .splash-doors {
-      position: absolute; inset: 0; z-index: 3; display: flex;
-      pointer-events: none; perspective: 1200px;
+    .splash-book {
+      position: absolute; inset: 0; z-index: 3; pointer-events: none;
+      display: flex; align-items: center; justify-content: center;
+      perspective: 1800px; transform-style: preserve-3d;
     }
-    .splash-door {
-      width: 50%; height: 100%; position: relative;
-      background: linear-gradient(135deg, #203a35 0%, #31564e 58%, #456b60 100%);
-      box-shadow: inset 0 0 35px rgba(0,0,0,.16);
+    .book-spine {
+      position: absolute; left: 50%; top: 0; bottom: 0; width: 14px;
+      transform: translateX(-50%); z-index: 6;
+      background: linear-gradient(90deg, #172b28 0%, #d8b58d 48%, #172b28 100%);
+      box-shadow: 0 0 24px rgba(15, 34, 30, 0.45);
+      animation: spineFade 1.55s ease forwards;
     }
-    .splash-door.left {
-      transform-origin: left center;
-      animation: doorOpenLeft 1.25s cubic-bezier(.7,0,.2,1) 0.12s forwards;
-      border-right: 2px solid rgba(216,181,141,.8);
+    .book-page-back {
+      position: absolute; left: 50%; top: 0; width: 50%; height: 100%;
+      transform-origin: left center; z-index: 4;
+      background: linear-gradient(90deg, #dce6e1 0%, #f5f9f7 14%, #e7efeb 100%);
+      box-shadow: inset 12px 0 24px rgba(27, 52, 48, 0.14);
+      animation: bookTurnRight 1.38s cubic-bezier(0.64, 0, 0.18, 1) 0.24s forwards;
+      backface-visibility: hidden;
     }
-    .splash-door.right {
-      transform-origin: right center;
-      animation: doorOpenRight 1.25s cubic-bezier(.7,0,.2,1) 0.12s forwards;
-      border-left: 2px solid rgba(216,181,141,.8);
+    .book-cover-left {
+      position: absolute; left: 0; top: 0; width: 50%; height: 100%;
+      transform-origin: left center; z-index: 5;
+      background: linear-gradient(135deg, #1d3531 0%, #2d4e48 58%, #3e635a 100%);
+      border-right: 3px solid rgba(216, 181, 141, 0.85);
+      box-shadow: inset -18px 0 36px rgba(0, 0, 0, 0.28), 12px 0 30px rgba(16, 36, 32, 0.26);
+      animation: bookCoverOpen 1.45s cubic-bezier(0.68, 0, 0.2, 1) 0.08s forwards;
     }
-    .splash-door:after {
-      content: ""; position: absolute; top: 12%; bottom: 12%; width: 72%;
-      border: 1px solid rgba(216,181,141,.42); border-radius: 8px;
+    .book-cover-left::before {
+      content: ""; position: absolute; inset: 7% 6% 7% 8%;
+      border: 1.5px solid rgba(216, 181, 141, 0.48); border-radius: 12px;
     }
-    .splash-door.left:after { right: 10%; }
-    .splash-door.right:after { left: 10%; }
-    @keyframes doorOpenLeft {
-      to { transform: rotateY(-105deg); opacity: .12; }
+    .book-cover-right {
+      position: absolute; right: 0; top: 0; width: 50%; height: 100%;
+      transform-origin: right center; z-index: 3;
+      background: linear-gradient(225deg, #1d3531 0%, #2d4e48 58%, #3e635a 100%);
+      border-left: 3px solid rgba(216, 181, 141, 0.85);
+      box-shadow: inset 18px 0 36px rgba(0, 0, 0, 0.25);
+      animation: bookCoverRightOpen 1.45s cubic-bezier(0.68, 0, 0.2, 1) 0.08s forwards;
     }
-    @keyframes doorOpenRight {
-      to { transform: rotateY(105deg); opacity: .12; }
+    @keyframes bookCoverOpen {
+      0% { transform: rotateY(0deg); opacity: 1; }
+      100% { transform: rotateY(-132deg); opacity: 0.08; }
+    }
+    @keyframes bookTurnRight {
+      0% { transform: rotateY(0deg); opacity: 0.95; }
+      100% { transform: rotateY(-155deg); opacity: 0; }
+    }
+    @keyframes bookCoverRightOpen {
+      0% { transform: rotateY(0deg); opacity: 1; }
+      100% { transform: rotateY(32deg); opacity: 0; }
+    }
+    @keyframes spineFade {
+      0%, 65% { opacity: 1; }
+      100% { opacity: 0; }
     }
     .splash-content {
       position: relative; z-index: 2; text-align: center; opacity: 0;
@@ -424,9 +449,11 @@
 <body>
   <!-- WELCOME SPLASH -->
   <div id="welcomeSplash" aria-hidden="true">
-    <div class="splash-doors" aria-hidden="true">
-      <div class="splash-door left"></div>
-      <div class="splash-door right"></div>
+    <div class="splash-book" aria-hidden="true">
+      <div class="book-cover-left"></div>
+      <div class="book-page-back"></div>
+      <div class="book-spine"></div>
+      <div class="book-cover-right"></div>
     </div>
     <div class="splash-content">
       <img id="splashLogoImg" class="splash-logo" src="" alt="Safa Arabic College" />
