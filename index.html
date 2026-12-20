@@ -8,24 +8,24 @@
   <link id="appleIconLink" rel="apple-touch-icon" href="" />
   <style>
     :root {
-      --bg: #dce4e1;
-      --card: #f4f7f6;
-      --ink: #1d2f2e;
-      --muted: #5a6d6b;
-      --accent: #3d5653;
-      --accent-soft: #e5ecea;
-      --sand: #e7c29f;
-      --sand-ink: #2b2118;
+      --bg: #c8d8d2;
+      --card: #edf3f0;
+      --ink: #1b3430;
+      --muted: #5b746e;
+      --accent: #294b46;
+      --accent-soft: #dce9e3;
+      --sand: #d8b58d;
+      --sand-ink: #26332e;
       --warn: #b42318;
       --warn-bg: #fef3f2;
       --ok: #2b6cb0;
       --ok-bg: #e3f2ed;
-      --border: #c9d5d2;
+      --border: #b7c9c1;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.45; }
     header {
-      background: linear-gradient(135deg, #334a48 0%, #445f5c 100%); color: #f7f9f8; padding: 14px 18px;
+      background: linear-gradient(135deg, #263f3b 0%, #385b54 55%, #486b62 100%); color: #f7f9f8; padding: 14px 18px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       position: sticky; top: 0; z-index: 10;
       box-shadow: 0 4px 14px rgba(29, 47, 46, 0.14);
@@ -59,7 +59,7 @@
     }
     button:hover { opacity: 0.92; }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
-    button.secondary { background: #3d5653; color: #f4f7f6; }
+    button.secondary { background: #294b46; color: #edf3f0; }
     button.danger { background: var(--warn); color: #fff; }
     button.ghost { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.45); }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -212,7 +212,7 @@
     /* === OPENING-DOOR INTRO: doors open FIRST, then welcome appears === */
     #welcomeSplash {
       position: fixed; inset: 0; z-index: 9999;
-      background: radial-gradient(circle at center, #f4f7f6 0%, #dce4e1 72%);
+      background: radial-gradient(circle at center, #e8f0ec 0%, #c8d8d2 72%);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       overflow: hidden; perspective: 1200px;
       transition: opacity 0.55s ease, visibility 0.55s ease;
@@ -224,22 +224,22 @@
     }
     .splash-door {
       width: 50%; height: 100%; position: relative;
-      background: linear-gradient(135deg, #263d3a 0%, #3d5653 58%, #526d68 100%);
+      background: linear-gradient(135deg, #203a35 0%, #31564e 58%, #456b60 100%);
       box-shadow: inset 0 0 35px rgba(0,0,0,.16);
     }
     .splash-door.left {
       transform-origin: left center;
       animation: doorOpenLeft 1.25s cubic-bezier(.7,0,.2,1) 0.12s forwards;
-      border-right: 2px solid rgba(231,194,159,.8);
+      border-right: 2px solid rgba(216,181,141,.8);
     }
     .splash-door.right {
       transform-origin: right center;
       animation: doorOpenRight 1.25s cubic-bezier(.7,0,.2,1) 0.12s forwards;
-      border-left: 2px solid rgba(231,194,159,.8);
+      border-left: 2px solid rgba(216,181,141,.8);
     }
     .splash-door:after {
       content: ""; position: absolute; top: 12%; bottom: 12%; width: 72%;
-      border: 1px solid rgba(231,194,159,.42); border-radius: 8px;
+      border: 1px solid rgba(216,181,141,.42); border-radius: 8px;
     }
     .splash-door.left:after { right: 10%; }
     .splash-door.right:after { left: 10%; }
@@ -265,11 +265,11 @@
     }
     .splash-title {
       font-size: 32px; font-weight: 900; letter-spacing: 0.14em;
-      color: #1d2f2e; margin: 0;
+      color: #1b3430; margin: 0;
       text-shadow: 0 2px 10px rgba(255,255,255,0.65);
     }
     .splash-sub {
-      font-size: 13px; font-weight: 600; color: #3d5653; margin-top: 6px;
+      font-size: 13px; font-weight: 600; color: #294b46; margin-top: 6px;
       letter-spacing: 0.04em;
     }
     /* === 3-PANEL LOGIN HUB & DEDICATED ANIMATED PAGES === */
@@ -311,6 +311,25 @@
       background: none; border: none; color: var(--warn); font-weight: 800;
       padding: 0 2px; width: auto; font-size: 14px; cursor: pointer; line-height: 1;
     }
+    /* VIDEO-INSPIRED SAGE + FOREST GREEN THEME */
+    .card, .search-bar-wrap { background-color: var(--card); }
+    input, select, textarea { background: #f5f8f6; }
+    .role-card-btn { background: #e7efeb; }
+    .notice-item, .custom-tab-item, .stat-box, .prog-card, .team-card { background: #e5eee9; }
+    .part-chip { background: #eef4f0; }
+    .cal-day { background: #eef4f0; }
+    .cal-day.empty { background: transparent; }
+    .teacher-notice-box { background: #dce9e3; border-color: #b7cfc4; }
+    .badge.teacher { background: #dce9e3; color: #294b46; }
+    .badge.admin { background: #f3e6dc; color: #76563b; }
+    .badge.cat { background: #e6ece7; color: #385b54; }
+    .team-card.barq { border-top-color: #a9855e; }
+    .dot.p { background: #b8d2c5; border-color: #6e9584; }
+    .cal-day.present { background: #c4ddd0; border-color: #6e9584; color: #24463c; }
+    .cal-day.half { background: linear-gradient(135deg, #c4ddd0 50%, #f0d9c3 50%); border-color: #b58b65; }
+    .splash-title { color: #1b3430; }
+    /* Keep the college emblem artwork and its white square backing unchanged. */
+    .logo-box, .login-logo, .splash-logo { background: #fff; }
   </style>
 </head>
 <body>
