@@ -1004,7 +1004,7 @@
       }
     }
 
-    $("saveLoginBtn").onclick = async () => {
+    if ($("saveLoginBtn")) $("saveLoginBtn").onclick = async () => {
       const name = $("loginName").value.trim();
       const batch = $("loginBatch").value;
       const pin = $("loginPin").value.trim();
@@ -1060,7 +1060,7 @@
       }
     };
 
-    $("teacherLoginBtn").onclick = async () => {
+    if ($("teacherLoginBtn")) $("teacherLoginBtn").onclick = async () => {
       const tName = $("teacherNameInput").value.trim();
       const tCode = $("teacherCodeInput").value.trim();
       const tRole = ($("teacherRoleSelect") && $("teacherRoleSelect").value) ? $("teacherRoleSelect").value : "Teacher";
@@ -1145,7 +1145,7 @@
 
     $("forgotPinBtn").onclick = () => $("resetBox").classList.toggle("hidden");
 
-    $("sendResetBtn").onclick = async () => {
+    if ($("sendResetBtn")) $("sendResetBtn").onclick = async () => {
       const name = $("resetName").value.trim();
       const batch = $("resetBatch").value;
       if (!name) {
@@ -2030,7 +2030,7 @@
       alert(`${name} -നെ ടീമിൽ ചേർത്തു.`);
     };
 
-    $("saveStaffCodeBtn").onclick = async () => {
+    if ($("saveStaffCodeBtn")) $("saveStaffCodeBtn").onclick = async () => {
       const code = $("staffCodeInput").value.trim();
       if (!code || code.length < 4) return alert("കുറഞ്ഞത് 4 അക്ഷരമുള്ള Staff Code നൽകുക.");
       await set(ref(db, "settings/staffCode"), code);
