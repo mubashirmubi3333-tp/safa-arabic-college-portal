@@ -1079,7 +1079,7 @@
       }
     };
 
-    $("teacherLoginBtn").onclick = async () => {
+    if ($("teacherLoginBtn")) $("teacherLoginBtn").onclick = async () => {
       const tName = $("teacherNameInput").value.trim();
       const tCode = $("teacherCodeInput").value.trim();
       const tRole = ($("teacherRoleSelect") && $("teacherRoleSelect").value) ? $("teacherRoleSelect").value : "Teacher";
@@ -1147,7 +1147,7 @@
       }
     };
 
-    $("adminLoginBtn").onclick = async () => {
+    if ($("adminLoginBtn")) $("adminLoginBtn").onclick = async () => {
       if ($("adminCodeInput").value.trim() !== ADMIN_CODE) {
         setMsg("loginMsg", "തെറ്റായ Admin Code.", "err");
         return;
@@ -2002,7 +2002,7 @@
       alert(`${name} -നെ ടീമിൽ ചേർത്തു.`);
     };
 
-    $("saveStaffCodeBtn").onclick = async () => {
+    if ($("saveStaffCodeBtn")) if ($("saveStaffCodeBtn")) $("saveStaffCodeBtn").onclick = async () => {
       const code = $("staffCodeInput").value.trim();
       if (!code || code.length < 4) return alert("കുറഞ്ഞത് 4 അക്ഷരമുള്ള Staff Code നൽകുക.");
       await set(ref(db, "settings/staffCode"), code);
