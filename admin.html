@@ -499,7 +499,7 @@
       </div>
       <div id="adminPageView" class="role-page">
         <div class="row">
-          <input id="adminCodeInput" type="password" inputmode="numeric" placeholder="Admin Code (1812)" />
+          <input id="adminCodeInput" type="password" inputmode="numeric" placeholder="Admin Code" />
           <button id="adminLoginBtn" type="button">Login to Admin Panel</button>
         </div>
       </div>
@@ -1004,7 +1004,7 @@
       }
     }
 
-    if ($("saveLoginBtn")) $("saveLoginBtn").onclick = async () => {
+    if ($("saveLoginBtn")) if ($("saveLoginBtn")) $("saveLoginBtn").onclick = async () => {
       const name = $("loginName").value.trim();
       const batch = $("loginBatch").value;
       const pin = $("loginPin").value.trim();
@@ -1060,7 +1060,7 @@
       }
     };
 
-    if ($("teacherLoginBtn")) $("teacherLoginBtn").onclick = async () => {
+    if ($("teacherLoginBtn")) if ($("teacherLoginBtn")) $("teacherLoginBtn").onclick = async () => {
       const tName = $("teacherNameInput").value.trim();
       const tCode = $("teacherCodeInput").value.trim();
       const tRole = ($("teacherRoleSelect") && $("teacherRoleSelect").value) ? $("teacherRoleSelect").value : "Teacher";
@@ -1145,7 +1145,7 @@
 
     $("forgotPinBtn").onclick = () => $("resetBox").classList.toggle("hidden");
 
-    if ($("sendResetBtn")) $("sendResetBtn").onclick = async () => {
+    if ($("sendResetBtn")) if ($("sendResetBtn")) $("sendResetBtn").onclick = async () => {
       const name = $("resetName").value.trim();
       const batch = $("resetBatch").value;
       if (!name) {
@@ -1172,7 +1172,7 @@
         if (b.dataset.tab === tabId) b.classList.remove("secondary");
         else b.classList.add("secondary");
       });
-      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+      document.querySelectorAll(".tab-panel, #customTabPanels .card").forEach((p) => p.classList.add("hidden"));
       const target = $(tabId);
       if (target) target.classList.remove("hidden");
     }
@@ -1211,13 +1211,22 @@
       }
     };
 
+    function handleTabClick(tabId) {
+      const prevIdx = TAB_ORDER.indexOf(activeTabId);
+      const nextIdx = TAB_ORDER.indexOf(tabId);
+      const reverse = prevIdx > -1 && nextIdx > -1 && nextIdx < prevIdx;
+      activateTab(tabId, reverse);
+      if (tabId === "adminTab") {
+        activateAdminSubTab(activeAdmId || "adm_notices");
+      }
+    }
+
     document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.onclick = () => {
-        const prevIdx = TAB_ORDER.indexOf(activeTabId);
-        const nextIdx = TAB_ORDER.indexOf(btn.dataset.tab);
-        activateTab(btn.dataset.tab, prevIdx > -1 && nextIdx > -1 && nextIdx < prevIdx);
-      };
+      btn.onclick = () => handleTabClick(btn.dataset.tab);
     });
+    if ($("adminTabBtn")) {
+      $("adminTabBtn").onclick = () => handleTabClick("adminTab");
+    }
 
     // Swipe left/right with squeeze motion
     let touchStartX = 0, touchStartY = 0;
@@ -1551,7 +1560,7 @@
           btn.type = "button";
           btn.dataset.tab = tabId;
           btn.textContent = t.title || "Custom";
-          btn.onclick = () => activateTab(tabId);
+          btn.onclick = () => handleTabClick(tabId);
           btnWrap.appendChild(btn);
 
           const panel = document.createElement("div");
@@ -2030,7 +2039,7 @@
       alert(`${name} -നെ ടീമിൽ ചേർത്തു.`);
     };
 
-    if ($("saveStaffCodeBtn")) $("saveStaffCodeBtn").onclick = async () => {
+    if ($("saveStaffCodeBtn")) if ($("saveStaffCodeBtn")) $("saveStaffCodeBtn").onclick = async () => {
       const code = $("staffCodeInput").value.trim();
       if (!code || code.length < 4) return alert("കുറഞ്ഞത് 4 അക്ഷരമുള്ള Staff Code നൽകുക.");
       await set(ref(db, "settings/staffCode"), code);
