@@ -1313,7 +1313,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
       try {
         await signInWithEmailAndPassword(auth, email, password);
       } catch (err) {
-        setMsg("loginMsg", "തെറ്റായ Email / Password.", "err");
+        setMsg("loginMsg", "പിശക്: " + ((err && err.code) || (err && err.message) || "unknown"), "err");
         $("adminLoginBtn").disabled = false;
         return;
       }
