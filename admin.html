@@ -2103,6 +2103,25 @@ if ($("adminTabBtn")) {
       var a = document.getElementById("appleIconLink");
       if (a) a.href = src;
     })();
+    (function () {
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest(".adm-subtab-btn, [data-adm-tab], [data-subtab]");
+    if (!btn) return;
+    const key = btn.dataset.admTab || btn.dataset.subtab || btn.dataset.target || btn.getAttribute("aria-controls");
+    const panels = document.querySelectorAll(".adm-sec-panel, .admin-panel-section");
+    if (!panels.length) return;
+
+    document.querySelectorAll(".adm-subtab-btn, [data-adm-tab], [data-subtab]").forEach((b) => {
+      b.classList.toggle("active", b === btn);
+    });
+
+    panels.forEach((p) => {
+      const match = key && (p.id === key || p.dataset.section === key);
+      p.classList.toggle("hidden", !match);
+      p.style.display = match ? "block" : "none";
+    });
+  }, true);
+})();
   </script>
 </body>
 </html>
