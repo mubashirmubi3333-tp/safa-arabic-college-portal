@@ -803,17 +803,17 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getDatabase, ref, set, get, push, onValue, update } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCCklCH6q_rM-CR55yM-e1u_wUPFnT3Nnw",
-      authDomain: "safa-arabic-collage.firebaseapp.com",
-      databaseURL: "https://safa-arabic-collage-default-rtdb.firebaseio.com",
-      projectId: "safa-arabic-collage",
-      storageBucket: "safa-arabic-collage.firebasestorage.app",
-      messagingSenderId: "1023429630340",
-      appId: "1:1023429630340:web:f55ba60eae42e9ce4765d1",
-      measurementId: "G-S09HXSPSF1"
-    };
+const firebaseConfig = {
+  apiKey: "AIzaSyCS5-9imYaMe2j2GNPnT22Up8jlwPH6x7Q",
+  authDomain: "safa-arabic-edu-hub.firebaseapp.com",
+  databaseURL: "https://safa-arabic-edu-hub-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "safa-arabic-edu-hub",
+  storageBucket: "safa-arabic-edu-hub.firebasestorage.app",
+  messagingSenderId: "53881480878",
+  appId: "1:53881480878:web:936c23fc5ae63200bcef3f",
+  measurementId: "G-WVWWFRC3CN"
+};
+    
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
@@ -1211,23 +1211,24 @@
       }
     };
 
-    function handleTabClick(tabId) {
-      const prevIdx = TAB_ORDER.indexOf(activeTabId);
-      const nextIdx = TAB_ORDER.indexOf(tabId);
-      const reverse = prevIdx > -1 && nextIdx > -1 && nextIdx < prevIdx;
-      activateTab(tabId, reverse);
-      if (tabId === "adminTab") {
-        activateAdminSubTab(activeAdmId || "adm_notices");
-      }
-    }
+  function handleTabClick(tabId) {
+  const prevIdx = TAB_ORDER.indexOf(activeTabId);
+  const nextIdx = TAB_ORDER.indexOf(tabId);
+  const reverse = prevIdx > -1 && nextIdx > -1 && nextIdx < prevIdx;
+  activateTab(tabId, reverse);
+  if (tabId === "adminTab") {
+    activateAdminSubTab(activeAdmId || "adm_notices");
+  }
+}
 
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.onclick = () => handleTabClick(btn.dataset.tab);
-    });
-    if ($("adminTabBtn")) {
-      $("adminTabBtn").onclick = () => handleTabClick("adminTab");
-    }
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.onclick = () => handleTabClick(btn.dataset.tab);
+});
 
+if ($("adminTabBtn")) {
+  $("adminTabBtn").onclick = () => handleTabClick("adminTab");
+}
+    
     // Swipe left/right with squeeze motion
     let touchStartX = 0, touchStartY = 0;
     const portalEl = $("portalSection");
