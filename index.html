@@ -947,7 +947,10 @@
         <div class="adm-sec-panel hidden" id="adm_settings">
         <h3>Teacher / Staff Own Codes (അധ്യാപക കോഡുകൾ)</h3>
         <p class="muted">ഇപ്പോൾ എല്ലാ സ്റ്റാഫിനും പൊതുവായ <strong>STAFF-2026</strong> കോഡ് ഇല്ല. ഓരോ അധ്യാപകനും ലോഗിൻ ചെയ്യുമ്പോൾ സ്വന്തം കോഡ് സെറ്റ് ചെയ്യാം.</p>
-
+        <div class="row">
+          <input id="staffCodeInput" placeholder="Staff Code (കുറഞ്ഞത് 4 അക്ഷരം)" />
+          <button class="secondary" id="saveStaffCodeBtn" type="button">Save Staff Code</button>
+        </div>
         <hr class="sep" />
         <h3>College Logo (Default: Safa Arabic College Emblem)</h3>
         <p class="muted">നിങ്ങളുടെ ഒറിജിനൽ Safa Arabic College ലോഗോ ഈ ഫയലിൽ തന്നെ സ്ഥിരമായി ചേർത്തിട്ടുണ്ട്. മാറ്റണമെങ്കിൽ മാത്രം പുതിയ URL നൽകുക.</p>
@@ -2167,7 +2170,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
       alert(`${name} -നെ ടീമിൽ ചേർത്തു.`);
     };
 
-    $("saveStaffCodeBtn").onclick = async () => {
+    if ($("saveStaffCodeBtn")) $("saveStaffCodeBtn").onclick = async () => {
       const code = $("staffCodeInput").value.trim();
       if (!code || code.length < 4) return alert("കുറഞ്ഞത് 4 അക്ഷരമുള്ള Staff Code നൽകുക.");
       await set(ref(db, "settings/staffCode"), code);
