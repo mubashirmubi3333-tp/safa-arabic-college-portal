@@ -6,6 +6,29 @@
   <title>Safa Arabic College</title>
   <link id="faviconLink" rel="icon" type="image/jpeg" href="" />
   <link id="appleIconLink" rel="apple-touch-icon" href="" />
+  <script>
+    /* Separate entry links:  /student   /teacher   /admin   (or ?role=student|teacher|admin). Root (/) = student. */
+    (function () {
+      var role = "student";
+      try {
+        var seg = location.pathname.replace(/\/+$/, "").split("/").pop().replace(/\.html?$/i, "").toLowerCase();
+        if (seg === "index") seg = "";
+        var q = (new URLSearchParams(location.search).get("role") || "").toLowerCase();
+        var h = location.hash.replace(/^#\/?/, "").toLowerCase();
+        var raw = seg || q || h;
+        if (/^(teacher|teachers|staff)$/.test(raw)) role = "teacher";
+        else if (/^(admin|administrator)$/.test(raw)) role = "admin";
+      } catch (e) {}
+      window.APP_ROLE = role;
+      document.documentElement.setAttribute("data-role", role);
+      var titles = { student: "Student Login", teacher: "Teachers Login", admin: "Admin Login" };
+      document.title = "Safa Arabic College – " + titles[role];
+      if (role !== "student") {
+        var m = document.createElement("meta"); m.name = "robots"; m.content = "noindex, nofollow";
+        document.head.appendChild(m);
+      }
+    })();
+  </script>
   <style>
     :root {
       --bg: #c8d8d2;
@@ -223,74 +246,102 @@
       background: var(--sand); color: var(--sand-ink); font-weight: 800;
     }
     .adm-sec-panel { animation: squeezeSlide 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
-    /* === 3D BOOK-OPENING INTRO: cover opens smoothly, then welcome appears === */
+    /* === 3D BOOK-OPENING INTRO: a closed book opens, pages turn, then WELCOME appears === */
     #welcomeSplash {
       position: fixed; inset: 0; z-index: 9999;
       background: radial-gradient(circle at center, #e8f0ec 0%, #c8d8d2 74%);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      overflow: hidden; perspective: 1800px;
+      overflow: hidden;
       transition: opacity 0.55s ease, visibility 0.55s ease;
     }
     #welcomeSplash.done { opacity: 0; visibility: hidden; pointer-events: none; }
     .splash-book {
       position: absolute; inset: 0; z-index: 3; pointer-events: none;
       display: flex; align-items: center; justify-content: center;
-      perspective: 1800px; transform-style: preserve-3d;
+      perspective: 1500px;
     }
-    .book-spine {
-      position: absolute; left: 50%; top: 0; bottom: 0; width: 14px;
-      transform: translateX(-50%); z-index: 6;
-      background: linear-gradient(90deg, #172b28 0%, #d8b58d 48%, #172b28 100%);
-      box-shadow: 0 0 24px rgba(15, 34, 30, 0.45);
-      animation: spineFade 1.55s ease forwards;
+    .book-rig {
+      --bw: min(44vw, 300px);
+      --bh: calc(var(--bw) * 1.38);
+      position: relative; width: var(--bw); height: var(--bh);
+      transform-style: preserve-3d; opacity: 0;
+      animation: bookRig 3.6s cubic-bezier(.45, .05, .25, 1) forwards;
+      filter: drop-shadow(0 22px 26px rgba(16, 36, 32, .30));
     }
-    .book-page-back {
-      position: absolute; left: 50%; top: 0; width: 50%; height: 100%;
-      transform-origin: left center; z-index: 4;
-      background: linear-gradient(90deg, #dce6e1 0%, #f5f9f7 14%, #e7efeb 100%);
-      box-shadow: inset 12px 0 24px rgba(27, 52, 48, 0.14);
-      animation: bookTurnRight 1.38s cubic-bezier(0.64, 0, 0.18, 1) 0.24s forwards;
-      backface-visibility: hidden;
+    .book-rig > * { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    .bk-back {
+      transform: translateZ(-8px); border-radius: 3px 12px 12px 3px;
+      background: linear-gradient(135deg, #1d3531 0%, #2d4e48 60%, #3e635a 100%);
     }
-    .book-cover-left {
-      position: absolute; left: 0; top: 0; width: 50%; height: 100%;
-      transform-origin: left center; z-index: 5;
+    .bk-block {
+      transform: translateZ(-4px); border-radius: 2px 8px 8px 2px; width: 98%; top: 1.2%; height: 97.6%;
+      background: linear-gradient(90deg, #cfdcd5 0%, #f7faf8 9%, #eef4f0 100%);
+      box-shadow: 3px 0 0 #e1ebe5, 5px 0 0 #cfdcd5, 7px 0 0 #e1ebe5, inset 14px 0 22px rgba(27, 52, 48, .13);
+    }
+    .bk-block::after {
+      content: ""; position: absolute; inset: 14% 12% 14% 16%;
+      background: repeating-linear-gradient(180deg, rgba(41, 75, 70, .20) 0 2px, transparent 2px 15px);
+      border-radius: 2px;
+    }
+    .bk-leaf { transform-origin: left center; transform-style: preserve-3d; }
+    .bk-face {
+      position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    }
+    .bk-face.back { transform: rotateY(180deg); }
+    .bk-page .bk-face {
+      background: linear-gradient(90deg, #d4e0da 0%, #f7faf8 10%, #eef4f0 100%); border-radius: 2px 8px 8px 2px;
+    }
+    .bk-page .bk-face.back {
+      background: linear-gradient(270deg, #d4e0da 0%, #f7faf8 10%, #eef4f0 100%); border-radius: 8px 2px 2px 8px;
+    }
+    .bk-page .bk-face::after {
+      content: ""; position: absolute; inset: 14% 12%;
+      background: repeating-linear-gradient(180deg, rgba(41, 75, 70, .20) 0 2px, transparent 2px 15px);
+    }
+    .bk-page.p1 { transform: translateZ(-2px); animation: leafTurn 0.95s cubic-bezier(.55, .05, .25, 1) 1.75s forwards; }
+    .bk-page.p2 { transform: translateZ(-1px); animation: leafTurn 0.95s cubic-bezier(.55, .05, .25, 1) 1.98s forwards; }
+    .bk-cover { transform: translateZ(1px); animation: coverTurn 1.25s cubic-bezier(.6, 0, .2, 1) 0.95s forwards; }
+    .bk-cover .bk-face.front {
+      border-radius: 3px 12px 12px 3px;
       background: linear-gradient(135deg, #1d3531 0%, #2d4e48 58%, #3e635a 100%);
-      border-right: 3px solid rgba(216, 181, 141, 0.85);
-      box-shadow: inset -18px 0 36px rgba(0, 0, 0, 0.28), 12px 0 30px rgba(16, 36, 32, 0.26);
-      animation: bookCoverOpen 1.45s cubic-bezier(0.68, 0, 0.2, 1) 0.08s forwards;
+      box-shadow: inset 10px 0 18px rgba(0, 0, 0, .30);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      color: #d8b58d; text-align: center;
     }
-    .book-cover-left::before {
-      content: ""; position: absolute; inset: 7% 6% 7% 8%;
-      border: 1.5px solid rgba(216, 181, 141, 0.48); border-radius: 12px;
+    .bk-cover .bk-face.front::before {
+      content: ""; position: absolute; inset: 6% 7% 6% 11%;
+      border: 1.5px solid rgba(216, 181, 141, .65); border-radius: 8px;
     }
-    .book-cover-right {
-      position: absolute; right: 0; top: 0; width: 50%; height: 100%;
-      transform-origin: right center; z-index: 3;
-      background: linear-gradient(225deg, #1d3531 0%, #2d4e48 58%, #3e635a 100%);
-      border-left: 3px solid rgba(216, 181, 141, 0.85);
-      box-shadow: inset 18px 0 36px rgba(0, 0, 0, 0.25);
-      animation: bookCoverRightOpen 1.45s cubic-bezier(0.68, 0, 0.2, 1) 0.08s forwards;
+    .bk-cover .bk-face.front::after {
+      content: ""; position: absolute; left: 6px; top: 0; bottom: 0; width: 3px;
+      background: linear-gradient(180deg, transparent, rgba(216, 181, 141, .8), transparent);
     }
-    @keyframes bookCoverOpen {
-      0% { transform: rotateY(0deg); opacity: 1; }
-      100% { transform: rotateY(-132deg); opacity: 0.08; }
+    .bk-emblem {
+      width: 38%; aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(216, 181, 141, .85);
+      display: grid; place-items: center; font-size: calc(var(--bw) * .18); font-weight: 800;
+      box-shadow: inset 0 0 0 5px rgba(29, 53, 49, .9), inset 0 0 0 6.5px rgba(216, 181, 141, .45);
     }
-    @keyframes bookTurnRight {
-      0% { transform: rotateY(0deg); opacity: 0.95; }
-      100% { transform: rotateY(-155deg); opacity: 0; }
+    .bk-ar { font-size: calc(var(--bw) * .092); font-weight: 700; line-height: 1.2; }
+    .bk-en { font-size: calc(var(--bw) * .052); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .bk-cover .bk-face.back {
+      border-radius: 8px 2px 2px 8px;
+      background: linear-gradient(270deg, #bcd0c7 0%, #dce9e3 14%, #e7f0ec 100%);
+      box-shadow: inset -12px 0 20px rgba(27, 52, 48, .14);
     }
-    @keyframes bookCoverRightOpen {
-      0% { transform: rotateY(0deg); opacity: 1; }
-      100% { transform: rotateY(32deg); opacity: 0; }
+    @keyframes bookRig {
+      0%   { opacity: 0; transform: scale(.78) translateX(0) rotateX(10deg); }
+      9%   { opacity: 1; transform: scale(1.25) translateX(0) rotateX(10deg); }
+      26%  { opacity: 1; transform: scale(1.25) translateX(0) rotateX(10deg); }
+      60%  { opacity: 1; transform: scale(1) translateX(50%) rotateX(0deg); }
+      72%  { opacity: 1; transform: scale(1.05) translateX(50%) rotateX(0deg); }
+      100% { opacity: 0; transform: scale(1.7) translateX(50%) rotateX(0deg); }
     }
-    @keyframes spineFade {
-      0%, 65% { opacity: 1; }
-      100% { opacity: 0; }
-    }
+    @keyframes coverTurn { from { transform: translateZ(1px) rotateY(0deg); } to { transform: translateZ(1px) rotateY(-180deg); } }
+    @keyframes leafTurn  { from { transform: rotateY(0deg); } to { transform: rotateY(-178deg); } }
+    @media (prefers-reduced-motion: reduce) { .splash-book { display: none; } .splash-content { animation-delay: .1s !important; } }
     .splash-content {
       position: relative; z-index: 2; text-align: center; opacity: 0;
-      animation: splashWelcome 0.85s cubic-bezier(.22,1,.36,1) 1.48s forwards;
+      animation: splashWelcome 0.85s cubic-bezier(.22,1,.36,1) 2.15s forwards;
     }
     @keyframes splashWelcome {
       0% { opacity: 0; transform: scale(.88) translateY(16px); }
@@ -442,6 +493,9 @@
       #loginSection::before, #loginSection::after { animation: none; }
     }
 
+    /* Role-locked entry: hub and back buttons are not needed when each role has its own link */
+    html[data-role] #roleHubView { display: none !important; }
+    html[data-role] .back-hub-btn { display: none !important; }
     /* Keep the college emblem artwork and its white square backing unchanged. */
     .logo-box, .login-logo, .splash-logo { background: #fff; }
   </style>
@@ -450,10 +504,20 @@
   <!-- WELCOME SPLASH -->
   <div id="welcomeSplash" aria-hidden="true">
     <div class="splash-book" aria-hidden="true">
-      <div class="book-cover-left"></div>
-      <div class="book-page-back"></div>
-      <div class="book-spine"></div>
-      <div class="book-cover-right"></div>
+      <div class="book-rig">
+        <div class="bk-back"></div>
+        <div class="bk-block"></div>
+        <div class="bk-leaf bk-page p2"><div class="bk-face front"></div><div class="bk-face back"></div></div>
+        <div class="bk-leaf bk-page p1"><div class="bk-face front"></div><div class="bk-face back"></div></div>
+        <div class="bk-leaf bk-cover">
+          <div class="bk-face front">
+            <div class="bk-emblem">ص</div>
+            <div class="bk-ar">كلية صفا العربية</div>
+            <div class="bk-en">Safa Arabic College</div>
+          </div>
+          <div class="bk-face back"></div>
+        </div>
+      </div>
     </div>
     <div class="splash-content">
       <img id="splashLogoImg" class="splash-logo" src="" alt="Safa Arabic College" />
@@ -490,14 +554,61 @@
   </header>
 
   <div class="container">
-    <!-- STUDENT LOGIN SECTION -->
+    <!-- LOGIN SECTION: 3-CARD HUB + DEDICATED ANIMATED PAGES -->
     <section class="card" id="loginSection">
       <div class="login-brand">
         <img id="loginLogoImg" class="login-logo" src="" alt="Safa Arabic College Logo" />
         <h2 style="margin-bottom:2px;">Safa Arabic College</h2>
-        <p class="muted" style="margin:0;">Student Portal (F1 • F2 • F3)</p>
       </div>
-      <div id="studentPageView" class="role-page">
+
+      <!-- VIEW 0: 3-BUTTON HUB -->
+      <div id="roleHubView">
+        <p class="muted" style="text-align:center; margin:0 0 12px;">നിങ്ങളുടെ വിഭാഗം തിരഞ്ഞെടുക്കുക</p>
+        <div class="role-hub">
+          <button type="button" class="role-card-btn" onclick="window.openRolePage('studentPageView')">
+            <div class="role-card-left">
+              <div class="role-icon">🎓</div>
+              <div>
+                <div style="font-size:16px; font-weight:800;">Student</div>
+                <div class="muted" style="font-size:12px;">വിദ്യാർത്ഥികൾ (F1 • F2 • F3)</div>
+              </div>
+            </div>
+            <span style="font-size:18px; font-weight:700; color:var(--accent);">›</span>
+          </button>
+
+          <button type="button" class="role-card-btn" onclick="window.openRolePage('teacherPageView')">
+            <div class="role-card-left">
+              <div class="role-icon teacher">👩‍🏫</div>
+              <div>
+                <div style="font-size:16px; font-weight:800;">Teachers</div>
+                <div class="muted" style="font-size:12px;">അധ്യാപകർ • ക്ലാസ് ടീച്ചർ • പ്രിൻസിപ്പാൾ</div>
+              </div>
+            </div>
+            <span style="font-size:18px; font-weight:700; color:var(--accent);">›</span>
+          </button>
+
+          <button type="button" class="role-card-btn" onclick="window.openRolePage('adminPageView')">
+            <div class="role-card-left">
+              <div class="role-icon admin">🛠️</div>
+              <div>
+                <div style="font-size:16px; font-weight:800;">Admin Panel</div>
+                <div class="muted" style="font-size:12px;">അഡ്മിൻ ലോഗിൻ (Code Required)</div>
+              </div>
+            </div>
+            <span style="font-size:18px; font-weight:700; color:var(--accent);">›</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: DEDICATED STUDENT LOGIN / SIGN-UP PAGE -->
+      <div id="studentPageView" class="role-page hidden">
+        <div class="role-page-head">
+          <button type="button" class="back-hub-btn" onclick="window.openRolePage('roleHubView')">← Back</button>
+          <div>
+            <div style="font-weight:800; font-size:16px;">Student Login / Sign Up</div>
+            <div class="muted" style="font-size:12px;">F1 • F2 • F3 വിദ്യാർത്ഥികൾക്ക്</div>
+          </div>
+        </div>
         <p class="muted" style="margin:0 0 8px;">പേര്, ബാച്ച് (F1 / F2 / F3), സ്വന്തം 4-അക്ക PIN എന്നിവ നൽകി ലോഗിൻ ചെയ്യുക.</p>
         <div class="row">
           <input id="loginName" placeholder="Your Name (പേര് നൽകുക)" autocomplete="name" />
@@ -510,7 +621,7 @@
           <input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN (4 അക്ക PIN)" />
         </div>
         <div style="margin-top:10px;">
-          <button id="saveLoginBtn" type="button">Student Login / Sign Up</button>
+          <button id="saveLoginBtn" type="button">Student Login</button>
         </div>
         <button class="link-btn" id="forgotPinBtn" type="button">Forgot PIN / Reset Request</button>
         <div id="resetBox" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
@@ -526,6 +637,45 @@
           </div>
         </div>
       </div>
+
+      <!-- VIEW 2: DEDICATED TEACHERS LOGIN / SIGN-UP PAGE -->
+      <div id="teacherPageView" class="role-page hidden">
+        <div class="role-page-head">
+          <button type="button" class="back-hub-btn" onclick="window.openRolePage('roleHubView')">← Back</button>
+          <div>
+            <div style="font-weight:800; font-size:16px;">Teachers Login / Sign Up</div>
+            <div class="muted" style="font-size:12px;">Teacher • Class Teacher • Principal</div>
+          </div>
+        </div>
+        <p class="muted" style="margin:0 0 8px;">പൊതുവായ കോഡ് ഇല്ല. പേര് നൽകി കയറാം; വേണമെങ്കിൽ സ്വന്തം കോഡ് സെറ്റ് ചെയ്ത് ഉപയോഗിക്കാം.</p>
+        <div class="row">
+          <select id="teacherRoleSelect">
+            <option value="Teacher">Teacher (ടീച്ചർ)</option>
+            <option value="Class Teacher">Class Teacher (ക്ലാസ് ടീച്ചർ)</option>
+            <option value="Principal">Principal (പ്രിൻസിപ്പാൾ)</option>
+          </select>
+          <input id="teacherNameInput" placeholder="Teacher Name (പേര്)" />
+          <input id="teacherCodeInput" type="password" placeholder="Optional Own Code (സ്വന്തം കോഡ്)" />
+          <button class="secondary" id="teacherLoginBtn" type="button">Teacher Login</button>
+        </div>
+      </div>
+
+      <!-- VIEW 3: DEDICATED ADMIN LOGIN PAGE -->
+      <div id="adminPageView" class="role-page hidden">
+        <div class="role-page-head">
+          <button type="button" class="back-hub-btn" onclick="window.openRolePage('roleHubView')">← Back</button>
+          <div>
+            <div style="font-weight:800; font-size:16px;">Admin Login</div>
+            <div class="muted" style="font-size:12px;">അഡ്മിൻ കോഡ് നൽകി പ്രവേശിക്കുക</div>
+          </div>
+        </div>
+        <div class="row">
+          <input id="adminEmailInput" type="email" autocomplete="username" placeholder="Admin Email" />
+          <input id="adminCodeInput" type="password" autocomplete="current-password" placeholder="Admin Password" />
+          <button id="adminLoginBtn" type="button">Login to Admin Panel</button>
+        </div>
+      </div>
+
       <div id="loginMsg" class="status-msg"></div>
     </section>
 
@@ -822,23 +972,24 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getDatabase, ref, set, get, push, onValue, update } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyCCklCH6q_rM-CR55yM-e1u_wUPFnT3Nnw",
-      authDomain: "safa-arabic-collage.firebaseapp.com",
-      databaseURL: "https://safa-arabic-collage-default-rtdb.firebaseio.com",
-      projectId: "safa-arabic-collage",
-      storageBucket: "safa-arabic-collage.firebasestorage.app",
-      messagingSenderId: "1023429630340",
-      appId: "1:1023429630340:web:f55ba60eae42e9ce4765d1",
-      measurementId: "G-S09HXSPSF1"
+      apiKey: "AIzaSyCS5-9imYaMe2j2GNPnT22Up8jlwPH6x7Q",
+      authDomain: "safa-arabic-edu-hub.firebaseapp.com",
+      databaseURL: "https://safa-arabic-edu-hub-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "safa-arabic-edu-hub",
+      storageBucket: "safa-arabic-edu-hub.firebasestorage.app",
+      messagingSenderId: "53881480878",
+      appId: "1:53881480878:web:936c23fc5ae63200bcef3f",
+      measurementId: "G-WVWWFRC3CN"
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getDatabase(app);
 
     // Admin Code (രഹസ്യമായി സൂക്ഷിക്കുക)
-    const ADMIN_CODE = "1812";
 
     const $ = (id) => document.getElementById(id);
     const DEFAULT_LOGO_SRC = $("headerLogoImg") ? $("headerLogoImg").getAttribute("src") : "";
@@ -1079,7 +1230,7 @@
       }
     };
 
-    if ($("teacherLoginBtn")) $("teacherLoginBtn").onclick = async () => {
+    $("teacherLoginBtn").onclick = async () => {
       const tName = $("teacherNameInput").value.trim();
       const tCode = $("teacherCodeInput").value.trim();
       const tRole = ($("teacherRoleSelect") && $("teacherRoleSelect").value) ? $("teacherRoleSelect").value : "Teacher";
@@ -1147,11 +1298,23 @@
       }
     };
 
-    if ($("adminLoginBtn")) $("adminLoginBtn").onclick = async () => {
-      if ($("adminCodeInput").value.trim() !== ADMIN_CODE) {
-        setMsg("loginMsg", "തെറ്റായ Admin Code.", "err");
+    $("adminLoginBtn").onclick = async () => {
+      const email = $("adminEmailInput").value.trim();
+      const password = $("adminCodeInput").value;
+      if (!email || !password) {
+        setMsg("loginMsg", "Admin Email-ഉം Password-ഉം നൽകുക.", "err");
         return;
       }
+      $("adminLoginBtn").disabled = true;
+      setMsg("loginMsg", "പരിശോധിക്കുന്നു...");
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        setMsg("loginMsg", "തെറ്റായ Email / Password.", "err");
+        $("adminLoginBtn").disabled = false;
+        return;
+      }
+      $("adminCodeInput").value = "";
       try {
         await push(ref(db, "loginLogs"), {
           name: "Admin",
@@ -1159,6 +1322,7 @@
           time: new Date().toISOString()
         });
       } catch { /* ignore log error for admin access */ }
+      $("adminLoginBtn").disabled = false;
       showPortal({ name: "Admin", batch: "ADMIN", isAdmin: true, isTeacher: false });
     };
 
@@ -1181,8 +1345,9 @@
       }
     };
 
-    $("logoutBtn").onclick = () => {
+    $("logoutBtn").onclick = async () => {
       localStorage.removeItem("safa_session");
+      try { await signOut(auth); } catch { /* ignore */ }
       location.reload();
     };
 
@@ -2002,7 +2167,7 @@
       alert(`${name} -നെ ടീമിൽ ചേർത്തു.`);
     };
 
-    if ($("saveStaffCodeBtn")) if ($("saveStaffCodeBtn")) $("saveStaffCodeBtn").onclick = async () => {
+    $("saveStaffCodeBtn").onclick = async () => {
       const code = $("staffCodeInput").value.trim();
       if (!code || code.length < 4) return alert("കുറഞ്ഞത് 4 അക്ഷരമുള്ള Staff Code നൽകുക.");
       await set(ref(db, "settings/staffCode"), code);
@@ -2026,8 +2191,18 @@
         : `<div class="muted">ഈ രജിസ്റ്റർ നമ്പറിന്റെ വിശദാംശം ഇതുവരെ ചേർത്തിട്ടില്ല. മുകളിലെ University Result Portal ലിങ്ക് വഴി പരിശോധിക്കുക.</div>`;
     };
 
-    if (currentSession && !currentSession.isAdmin && !currentSession.isTeacher && currentSession.name && currentSession.batch) {
-      showPortal(currentSession);
+    const sessionRole = currentSession ? (currentSession.isAdmin ? "admin" : (currentSession.isTeacher ? "teacher" : "student")) : null;
+    if (currentSession && currentSession.name && currentSession.batch && sessionRole === (window.APP_ROLE || "student")) {
+      if (sessionRole === "admin") {
+        // admin session is valid only while Firebase Auth also has the admin signed in
+        const stop = onAuthStateChanged(auth, (user) => {
+          stop();
+          if (user) showPortal(currentSession);
+          else localStorage.removeItem("safa_session");
+        });
+      } else {
+        showPortal(currentSession);
+      }
     }
   </script>
   <script>
@@ -2056,10 +2231,11 @@
         var msgEl = document.getElementById("loginMsg");
         if (msgEl) msgEl.textContent = "";
       };
+      window.openRolePage({ student: "studentPageView", teacher: "teacherPageView", admin: "adminPageView" }[window.APP_ROLE || "student"]);
       setTimeout(function() {
         var sp = document.getElementById("welcomeSplash");
         if (sp) sp.classList.add("done");
-      }, 3550);
+      }, 4500);
       var f = document.getElementById("faviconLink");
       if (f) f.href = src;
       var a = document.getElementById("appleIconLink");
