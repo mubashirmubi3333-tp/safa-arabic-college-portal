@@ -158,6 +158,7 @@
       border-color: #c88a5b; color: #1d2f2e;
     }
     .cal-day.sunday { color: #98a2b3; background: #f9fafb; }
+    .cal-day.leave { background: #e6e4f5; border-color: #8a80c8; color: #3a3370; }
     .cal-day.today { box-shadow: inset 0 0 0 2px var(--accent); }
     .cal-tag { font-size: 9px; font-weight: 800; line-height: 1; margin-top: 2px; }
     .cal-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--muted); }
@@ -654,6 +655,12 @@
             <option value="Class Teacher">Class Teacher (ക്ലാസ് ടീച്ചർ)</option>
             <option value="Principal">Principal (പ്രിൻസിപ്പാൾ)</option>
           </select>
+          <select id="teacherBatchSelect">
+            <option value="">ബാച്ച് (ക്ലാസ് ടീച്ചർക്ക് നിർബന്ധം)</option>
+            <option value="F1">F1 (1st Year)</option>
+            <option value="F2">F2 (2nd Year)</option>
+            <option value="F3">F3 (3rd Year)</option>
+          </select>
           <input id="teacherNameInput" placeholder="Teacher Name (പേര്)" />
           <input id="teacherCodeInput" type="password" placeholder="Optional Own Code (സ്വന്തം കോഡ്)" />
           <button class="secondary" id="teacherLoginBtn" type="button">Teacher Login</button>
@@ -853,6 +860,7 @@
             <option value="A">Mark Absent (A - ആബ്സന്റ്)</option>
             <option value="HD">Mark Half-Day (½ - പകുതി ദിവസം)</option>
             <option value="H">College Holiday / Leave (എല്ലാവർക്കും അവധി)</option>
+            <option value="L">Mark Leave (L - ലീവ്)</option>
             <option value="C">Clear Date (നീക്കം ചെയ്യുക)</option>
           </select>
         </div>
@@ -1238,9 +1246,14 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
       const tCode = $("teacherCodeInput").value.trim();
       const tRole = ($("teacherRoleSelect") && $("teacherRoleSelect").value) ? $("teacherRoleSelect").value : "Teacher";
       const roleLabel = tRole === "Principal" ? "PRINCIPAL" : (tRole === "Class Teacher" ? "CLASS TEACHER" : "TEACHER");
+      const tBatch = ($("teacherBatchSelect") && tRole === "Class Teacher") ? $("teacherBatchSelect").value : "";
 
       if (!tName) {
         setMsg("loginMsg", "അധ്യാപകന്റെ പേര് നൽകുക.", "err");
+        return;
+      }
+      if (tRole === "Class Teacher" && !tBatch) {
+        setMsg("loginMsg", "ക്ലാസ് ടീച്ചർ ആണെങ്കിൽ ബാച്ച് (F1 / F2 / F3) തിരഞ്ഞെടുക്കുക.", "err");
         return;
       }
       if (tCode && tCode.length < 4) {
@@ -1264,6 +1277,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
             await update(staffRef, {
               name: tName,
               role: tRole,
+              teacherBatch: tBatch,
               pinHash,
               lastLogin: new Date().toISOString()
             });
@@ -1271,6 +1285,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
             await set(staffRef, {
               name: tName,
               role: tRole,
+              teacherBatch: tBatch,
               pinHash,
               lastLogin: new Date().toISOString()
             });
@@ -1283,6 +1298,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
           await set(staffRef, {
             name: tName,
             role: tRole,
+              teacherBatch: tBatch,
             lastLogin: new Date().toISOString()
           });
         }
@@ -1295,7 +1311,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
           });
         } catch { /* ignore log error */ }
 
-        showPortal({ name: tName, batch: roleLabel, role: tRole, isAdmin: false, isTeacher: true });
+        showPortal({ name: tName, batch: roleLabel, role: tRole, teacherBatch: tBatch, isAdmin: false, isTeacher: true });
       } catch (err) {
         setMsg("loginMsg", "കണക്ഷൻ / Firebase പിശക്: " + (err?.message || "വീണ്ടും ശ്രമിക്കുക."), "err");
       }
@@ -1512,6 +1528,9 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
         } else if (mark === "A") {
           cell.classList.add("absent");
           tag = "A";
+        } else if (mark === "L") {
+          cell.classList.add("leave");
+          tag = "L";
         } else if (mark === "HD") {
           cell.classList.add("half");
           tag = "½";
@@ -1597,13 +1616,40 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
       }
     }
 
+    function attRights() {
+      const sess = currentSession || {};
+      if (sess.isAdmin) return { canMark: true, holiday: true, lockBatch: false, batch: "" };
+      if (sess.isTeacher && sess.role === "Class Teacher" && sess.teacherBatch) {
+        return { canMark: true, holiday: false, lockBatch: true, batch: sess.teacherBatch };
+      }
+      return { canMark: false, holiday: false, lockBatch: false, batch: "" };
+    }
+
     function renderAdminCalendar() {
+      const rt = attRights();
+      if ($("attBatch")) {
+        if (rt.lockBatch) $("attBatch").value = rt.batch;
+        $("attBatch").disabled = rt.lockBatch;
+      }
       const batch = $("attBatch") ? $("attBatch").value : "F1";
       const stuName = $("attStudentName") ? $("attStudentName").value.trim() : "";
       const stuKey = stuName ? keySafe(`${batch}_${stuName}`) : "";
       const marks = stuKey ? (cachedAttCal[stuKey] || {}) : {};
       renderCalendarGrid($("admCalGrid"), $("admCalTitle"), admCalYear, admCalMonth, marks, cachedHolidays, async (dk) => {
         const mode = $("calMarkMode").value;
+        const rt2 = attRights();
+        if (!rt2.canMark) {
+          setMsg("admCalMsg", "അറ്റൻഡൻസ് അടയാളപ്പെടുത്താൻ ക്ലാസ് ടീച്ചർക്കോ പ്രിൻസിപ്പാളിനോ മാത്രമേ അനുമതിയുള്ളൂ.", "err");
+          return;
+        }
+        if (rt2.lockBatch && batch !== rt2.batch) {
+          setMsg("admCalMsg", `നിങ്ങളുടെ ബാച്ച് (${rt2.batch}) മാത്രമേ അടയാളപ്പെടുത്താനാകൂ.`, "err");
+          return;
+        }
+        if (mode === "H" && !rt2.holiday) {
+          setMsg("admCalMsg", "കോളേജ് അവധി ഇടാൻ അഡ്മിനോ പ്രിൻസിപ്പാളിനോ മാത്രമേ അനുമതിയുള്ളൂ.", "err");
+          return;
+        }
         if (mode === "H") {
           const note = $("calHolNote").value.trim();
           await set(ref(db, `academicCalendar/${dk}`), { holiday: true, note: note || "Holiday" });
@@ -2085,6 +2131,9 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
     };
 
     $("saveAttBtn").onclick = async () => {
+      const rt3 = attRights();
+      if (!rt3.canMark) return alert("അറ്റൻഡൻസ് സേവ് ചെയ്യാൻ ക്ലാസ് ടീച്ചർക്കോ പ്രിൻസിപ്പാളിനോ മാത്രമേ അനുമതിയുള്ളൂ.");
+      if (rt3.lockBatch && $("attBatch").value !== rt3.batch) return alert(`നിങ്ങളുടെ ബാച്ച് (${rt3.batch}) മാത്രം.`);
       const batch = $("attBatch").value;
       const name = $("attStudentName").value.trim();
       const present = Number($("attPresent").value);
