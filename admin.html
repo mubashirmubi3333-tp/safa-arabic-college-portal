@@ -1628,13 +1628,17 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
     }
 
     let cachedNoticesAll = [];
-    function noticeCardHTML(n) {
+    function noticeCardHTML(n, canAct) {
+      const del = canAct
+        ? `<div style="margin-top:8px;"><button type="button" class="danger" data-act="delete-approved" data-id="${n.id}" style="width:auto;padding:6px 12px;">ഒഴിവാക്കുക</button></div>`
+        : "";
       return `
         <div class="notice-item">
           <span class="badge">${escapeHtml(n.target)}</span>
           <strong style="margin-left:6px;">${escapeHtml(n.title)}</strong>
           <div class="muted">${escapeHtml(n.time || "")}${n.author ? " • " + escapeHtml(n.author) : ""}</div>
           <p style="margin:6px 0 0; white-space:pre-line;">${escapeHtml(n.body)}</p>
+          ${del}
         </div>`;
     }
     function pendingCardHTML(n, canAct) {
@@ -1663,7 +1667,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
       );
       if ($("noticesList")) {
         $("noticesList").innerHTML = approved.length
-          ? approved.map(noticeCardHTML).join("")
+          ? approved.map((n) => noticeCardHTML(n, !!sess.isAdmin)).join("")
           : "ഈ ബാച്ചിന് പുതിയ നോട്ടീസുകൾ ഇല്ല.";
       }
       const pendEl = $("pendingNoticesList");
@@ -1900,6 +1904,13 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
         cachedNoticesAll = Object.entries(val).map(([id, n]) => ({ id, ...n })).reverse();
         renderNoticesView();
       });
+
+      $("noticesList").onclick = async (e) => {
+        const btn = e.target.closest("button[data-act='delete-approved']");
+        if (!btn || !currentSession || !currentSession.isAdmin) return;
+        if (!confirm("ഈ നോട്ടീസ് വിദ്യാർത്ഥികൾക്കും ടീച്ചർമാർക്കും കാണാതെ ഒഴിവാക്കണോ?")) return;
+        await set(ref(db, `notices/${btn.dataset.id}`), null);
+      };
 
       $("pendingNoticesList").onclick = async (e) => {
         const btn = e.target.closest("button[data-act]");
