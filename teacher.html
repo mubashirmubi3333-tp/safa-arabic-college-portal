@@ -854,7 +854,8 @@
             <option value="F2">F2</option>
             <option value="F3">F3</option>
           </select>
-          <input id="attStudentName" placeholder="Student Name (exact)" />
+          <input id="attStudentName" list="attStuList" placeholder="Student Name (exact)" />
+            <datalist id="attStuList"></datalist>
           <select id="calMarkMode">
             <option value="P">Mark Present (P - ഹാജർ)</option>
             <option value="A">Mark Absent (A - ആബ്സന്റ്)</option>
@@ -875,6 +876,7 @@
             <button class="secondary" id="admCalNext" type="button">Next ›</button>
           </div>
           <div class="cal-grid" id="admCalGrid"></div>
+        <div id="admDaySummary" class="card" style="margin-top:12px;font-size:14px;line-height:1.7;"></div>
           <div class="cal-legend">
             <span><i class="dot p"></i> Present (P)</span>
             <span><i class="dot a"></i> Absent (A)</span>
@@ -1164,7 +1166,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
       badgeEl.className = "badge" + (session.isAdmin ? " admin" : (session.isTeacher ? " teacher" : ""));
       badgeEl.textContent = session.isAdmin ? "ADMIN" : (session.isTeacher ? "TEACHER" : session.batch);
       $("userDisplay").textContent = session.name;
-      if (session.isAdmin) {
+      if (session.isAdmin || session.isTeacher) {
         $("adminTabBtn").classList.remove("hidden");
         $("arabicGroupAdminBox").classList.remove("hidden");
       } else {
@@ -1555,6 +1557,10 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
       const holNotesEl = $("stuHolNotes");
       const calWrap = $("studentCalWrap");
       if (currentSession && (currentSession.isAdmin || currentSession.isTeacher)) {
+      limitAdminPanelForTeachers();
+      restoreAttSelection();
+      renderAdminCalendar();
+      refreshAttNameList();
         const entries = Object.entries(cachedAttendanceAll || {});
         box.innerHTML = entries.length
           ? `<div class="table-wrap"><table><tr><th>Student</th><th>Present</th><th>Total</th><th>%</th></tr>` +
@@ -1635,6 +1641,26 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
       const stuName = $("attStudentName") ? $("attStudentName").value.trim() : "";
       const stuKey = stuName ? keySafe(`${batch}_${stuName}`) : "";
       const marks = stuKey ? (cachedAttCal[stuKey] || {}) : {};
+      const sumEl = $("admDaySummary");
+      if (sumEl) {
+        if (!stuName) {
+          sumEl.innerHTML = '<span class="muted">വിദ്യാർത്ഥിയുടെ പേര് (exact) നൽകി Load Student Calendar അമർത്തുക. അപ്പോൾ ഏത് ദിവസം Present / Absent / Leave / Holiday ആണെന്ന് ഇവിടെ കാണാം.</span>';
+        } else {
+          const fmt = (arr) => arr.length ? arr.map(d => d.slice(5)).join(", ") : "—";
+          const g = { P: [], A: [], HD: [], L: [] };
+          Object.keys(marks).sort().forEach(dk => { if (g[marks[dk]]) g[marks[dk]].push(dk); });
+          const hol = Object.keys(cachedHolidays || {}).sort();
+          const total = g.P.length + g.A.length + g.HD.length + g.L.length;
+          sumEl.innerHTML =
+            `<strong>${stuName} (${batch}) — ആകെ അടയാളപ്പെടുത്തിയത്: ${total} ദിവസം</strong><br>` +
+            `<span style="color:#0f7a4b"><b>Present (P):</b> ${g.P.length} ദിവസം — ${fmt(g.P)}</span><br>` +
+            `<span style="color:#b42318"><b>Absent (A):</b> ${g.A.length} ദിവസം — ${fmt(g.A)}</span><br>` +
+            `<span style="color:#b54708"><b>Half-Day (½):</b> ${g.HD.length} ദിവസം — ${fmt(g.HD)}</span><br>` +
+            `<span style="color:#5925dc"><b>Leave (L):</b> ${g.L.length} ദിവസം — ${fmt(g.L)}</span><br>` +
+            `<span style="color:#9a6700"><b>College Holiday (H):</b> ${hol.length} ദിവസം — ${fmt(hol)}</span>`;
+        }
+      }
+
       renderCalendarGrid($("admCalGrid"), $("admCalTitle"), admCalYear, admCalMonth, marks, cachedHolidays, async (dk) => {
         const mode = $("calMarkMode").value;
         const rt2 = attRights();
@@ -1714,7 +1740,55 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
       const nm = $("attStudentName").value.trim();
       setMsg("admCalMsg", nm ? `${nm}-ന്റെ കലണ്ടർ ലോഡ് ചെയ്തു.` : "Holiday അടയാളപ്പെടുത്താൻ തയ്യാറാണ്.", "ok");
     };
-    $("attBatch").onchange = renderAdminCalendar;
+    $("attBatch").onchange = () => { renderAdminCalendar(); refreshAttNameList(); };
+    if ($("attStudentName")) {
+      $("attStudentName").oninput = () => { renderAdminCalendar(); rememberAttSelection(); };
+      $("attStudentName").onchange = () => { renderAdminCalendar(); rememberAttSelection(); };
+    }
+
+    let cachedStudentsAll = {};
+    function refreshAttNameList() {
+      const dl = $("attStuList");
+      if (!dl) return;
+      const batch = $("attBatch") ? $("attBatch").value : "";
+      const names = Object.entries(cachedStudentsAll)
+        .filter(([k, v]) => (v && v.batch ? v.batch : k.split("_")[0]) === batch)
+        .map(([k, v]) => (v && v.name) ? v.name : k.split("_").slice(1).join("_"))
+        .sort();
+      dl.innerHTML = names.map((n) => `<option value="${n.replace(/"/g, "&quot;")}"></option>`).join("");
+    }
+    function rememberAttSelection() {
+      try {
+        localStorage.setItem("safa_att_sel", JSON.stringify({
+          batch: $("attBatch") ? $("attBatch").value : "",
+          name: $("attStudentName") ? $("attStudentName").value : ""
+        }));
+      } catch (e) {}
+    }
+    function restoreAttSelection() {
+      try {
+        const sel = JSON.parse(localStorage.getItem("safa_att_sel") || "null");
+        if (!sel) return;
+        if ($("attBatch") && sel.batch && !$("attBatch").disabled) $("attBatch").value = sel.batch;
+        if ($("attStudentName") && sel.name) $("attStudentName").value = sel.name;
+      } catch (e) {}
+    }
+
+    function limitAdminPanelForTeachers() {
+      const sess = currentSession || {};
+      const isStaffOnly = sess.isTeacher && !sess.isAdmin;
+      document.querySelectorAll(".adm-subtab-btn").forEach((btn) => {
+        const allowed = !isStaffOnly || btn.dataset.adm === "adm_calendar";
+        btn.classList.toggle("hidden", !allowed);
+      });
+      if (isStaffOnly) {
+        document.querySelectorAll(".adm-sec-panel").forEach((p) => {
+          p.classList.toggle("hidden", p.id !== "adm_calendar");
+        });
+        const calBtn = document.querySelector('.adm-subtab-btn[data-adm="adm_calendar"]');
+        if (calBtn) calBtn.classList.add("active");
+      }
+    }
 
     function bindListeners() {
       onValue(ref(db, "settings/logoUrl"), (snap) => {
@@ -1758,8 +1832,13 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
         if (currentSession.isAdmin) renderAdminCalendar();
       });
 
+      onValue(ref(db, "students"), (snap) => {
+        cachedStudentsAll = snap.val() || {};
+        refreshAttNameList();
+      });
       onValue(ref(db, "attendanceCalendar"), (snap) => {
         cachedAttCal = snap.val() || {};
+        if ($("admCalGrid") && $("attBatch")) renderAdminCalendar();
         renderStudentCalendarAndStats();
         if (currentSession.isAdmin) renderAdminCalendar();
       });
