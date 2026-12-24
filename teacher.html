@@ -644,25 +644,27 @@
         <div class="role-page-head">
           <button type="button" class="back-hub-btn" onclick="window.openRolePage('roleHubView')">← Back</button>
           <div>
-            <div style="font-weight:800; font-size:16px;">Teachers Login / Sign Up</div>
+            <div style="font-weight:800; font-size:16px;" data-en="Teachers Login / Sign Up" data-ml="അധ്യാപക ലോഗിൻ / സൈൻ അപ്പ്">Teachers Login / Sign Up</div>
+          <button type="button" id="langToggleBtn" class="secondary" style="width:auto;padding:4px 10px;font-size:12px;margin:4px 0;">മലയാളം / English</button>
             <div class="muted" style="font-size:12px;">Teacher • Class Teacher • Principal</div>
           </div>
         </div>
-        <p class="muted" style="margin:0 0 8px;">പൊതുവായ കോഡ് ഇല്ല. പേര് നൽകി കയറാം; വേണമെങ്കിൽ സ്വന്തം കോഡ് സെറ്റ് ചെയ്ത് ഉപയോഗിക്കാം.</p>
+        <p class="muted" style="margin:0 0 8px;" data-en="Enter your name and your own code (min 4 characters)." data-ml="പേരും സ്വന്തം കോഡും (കുറഞ്ഞത് 4 അക്ഷരം) നൽകുക.">Enter your name and your own code (min 4 characters).</p>
         <div class="row">
           <select id="teacherRoleSelect">
             <option value="Teacher">Teacher (ടീച്ചർ)</option>
             <option value="Class Teacher">Class Teacher (ക്ലാസ് ടീച്ചർ)</option>
             <option value="Principal">Principal (പ്രിൻസിപ്പാൾ)</option>
           </select>
-          <select id="teacherBatchSelect">
+          <div id="teacherBatchWrap" class="hidden" style="margin-top:6px;"><label class="muted">You are the class teacher of:</label></div>
+          <select id="teacherBatchSelect" class="hidden">
             <option value="">ബാച്ച് (ക്ലാസ് ടീച്ചർക്ക് നിർബന്ധം)</option>
             <option value="F1">F1 (1st Year)</option>
             <option value="F2">F2 (2nd Year)</option>
             <option value="F3">F3 (3rd Year)</option>
           </select>
           <input id="teacherNameInput" placeholder="Teacher Name (പേര്)" />
-          <input id="teacherCodeInput" type="password" placeholder="Optional Own Code (സ്വന്തം കോഡ്)" />
+          <input id="teacherCodeInput" type="password" placeholder="Your own code (min 4 characters)" />
           <button class="secondary" id="teacherLoginBtn" type="button">Teacher Login</button>
         </div>
       </div>
@@ -736,6 +738,7 @@
           <div id="teacherNoticeMsg" class="status-msg"></div>
         </div>
         <div id="noticesList" class="muted">Loading...</div>
+          <div id="pendingNoticesList" style="margin-top:12px;"></div>
       </div>
 
       <!-- ATTENDANCE -->
@@ -956,7 +959,7 @@
         </div>
         <div class="adm-sec-panel hidden" id="adm_settings">
         <h3>Teacher / Staff Own Codes (അധ്യാപക കോഡുകൾ)</h3>
-        <p class="muted">ഇപ്പോൾ എല്ലാ സ്റ്റാഫിനും പൊതുവായ <strong>STAFF-2026</strong> കോഡ് ഇല്ല. ഓരോ അധ്യാപകനും ലോഗിൻ ചെയ്യുമ്പോൾ സ്വന്തം കോഡ് സെറ്റ് ചെയ്യാം.</p>
+        <p class="muted">ഓരോ അധ്യാപകനും ലോഗിൻ ചെയ്യുമ്പോൾ സ്വന്തം കോഡ് സെറ്റ് ചെയ്യും. പൊതുവായ കോഡ് ഇല്ല.</p>
         <div class="row">
           <input id="staffCodeInput" placeholder="Staff Code (കുറഞ്ഞത് 4 അക്ഷരം)" />
           <button class="secondary" id="saveStaffCodeBtn" type="button">Save Staff Code</button>
@@ -1157,6 +1160,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
     let listenersBound = false;
 
     function showPortal(session) {
+      setTimeout(placeStaffAttendance, 0);
       currentSession = session;
       localStorage.setItem("safa_session", JSON.stringify(session));
       $("loginSection").classList.add("hidden");
@@ -1166,7 +1170,8 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
       badgeEl.className = "badge" + (session.isAdmin ? " admin" : (session.isTeacher ? " teacher" : ""));
       badgeEl.textContent = session.isAdmin ? "ADMIN" : (session.isTeacher ? "TEACHER" : session.batch);
       $("userDisplay").textContent = session.name;
-      if (session.isAdmin || session.isTeacher) {
+      if (window.renderNoticesView) window.renderNoticesView();
+      if (session.isAdmin) {
         $("adminTabBtn").classList.remove("hidden");
         $("arabicGroupAdminBox").classList.remove("hidden");
       } else {
@@ -1258,8 +1263,8 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
         setMsg("loginMsg", "ക്ലാസ് ടീച്ചർ ആണെങ്കിൽ ബാച്ച് (F1 / F2 / F3) തിരഞ്ഞെടുക്കുക.", "err");
         return;
       }
-      if (tCode && tCode.length < 4) {
-        setMsg("loginMsg", "സ്വന്തം കോഡ് നൽകുന്നുണ്ടെങ്കിൽ കുറഞ്ഞത് 4 അക്ഷരമെങ്കിലും വേണം.", "err");
+      if (!tCode || tCode.length < 4) {
+        setMsg("loginMsg", "സ്വന്തം കോഡ് (കുറഞ്ഞത് 4 അക്ഷരം) നിർബന്ധം.", "err");
         return;
       }
 
@@ -1314,6 +1319,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
         } catch { /* ignore log error */ }
 
         showPortal({ name: tName, batch: roleLabel, role: tRole, teacherBatch: tBatch, isAdmin: false, isTeacher: true });
+        setTimeout(placeStaffAttendance, 0);
       } catch (err) {
         setMsg("loginMsg", "കണക്ഷൻ / Firebase പിശക്: " + (err?.message || "വീണ്ടും ശ്രമിക്കുക."), "err");
       }
@@ -1557,7 +1563,6 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
       const holNotesEl = $("stuHolNotes");
       const calWrap = $("studentCalWrap");
       if (currentSession && (currentSession.isAdmin || currentSession.isTeacher)) {
-      limitAdminPanelForTeachers();
       restoreAttSelection();
       renderAdminCalendar();
       refreshAttNameList();
@@ -1621,6 +1626,75 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
         ).join("");
       }
     }
+
+    let cachedNoticesAll = [];
+    function noticeCardHTML(n) {
+      return `
+        <div class="notice-item">
+          <span class="badge">${escapeHtml(n.target)}</span>
+          <strong style="margin-left:6px;">${escapeHtml(n.title)}</strong>
+          <div class="muted">${escapeHtml(n.time || "")}${n.author ? " • " + escapeHtml(n.author) : ""}</div>
+          <p style="margin:6px 0 0; white-space:pre-line;">${escapeHtml(n.body)}</p>
+        </div>`;
+    }
+    function pendingCardHTML(n, canAct) {
+      const actions = canAct
+        ? `<div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+             <button type="button" class="secondary" data-act="approve" data-id="${n.id}" style="width:auto;padding:6px 12px;">അംഗീകരിക്കുക (Submit)</button>
+             <button type="button" class="secondary" data-act="edit" data-id="${n.id}" style="width:auto;padding:6px 12px;">തിരുത്തുക</button>
+             <button type="button" class="danger" data-act="delete" data-id="${n.id}" style="width:auto;padding:6px 12px;">ഒഴിവാക്കുക</button>
+           </div>`
+        : "";
+      return `
+        <div class="notice-item" style="border-left-color:#d9a978;">
+          <span class="badge">${escapeHtml(n.target)}</span>
+          <span class="badge">Pending</span>
+          <strong style="margin-left:6px;">${escapeHtml(n.title)}</strong>
+          <div class="muted">${escapeHtml(n.time || "")}${n.author ? " • " + escapeHtml(n.author) : ""}</div>
+          <p style="margin:6px 0 0; white-space:pre-line;">${escapeHtml(n.body)}</p>
+          ${actions}
+        </div>`;
+    }
+    function renderNoticesView() {
+      const sess = currentSession || {};
+      const isStaff = !!(sess.isAdmin || sess.isTeacher);
+      const approved = cachedNoticesAll.filter((n) =>
+        n.status !== "pending" && (isStaff || n.target === "All" || n.target === sess.batch)
+      );
+      if ($("noticesList")) {
+        $("noticesList").innerHTML = approved.length
+          ? approved.map(noticeCardHTML).join("")
+          : "ഈ ബാച്ചിന് പുതിയ നോട്ടീസുകൾ ഇല്ല.";
+      }
+      const pendEl = $("pendingNoticesList");
+      if (!pendEl) return;
+      let pend = [];
+      if (sess.isAdmin) pend = cachedNoticesAll.filter((n) => n.status === "pending");
+      else if (sess.isTeacher) pend = cachedNoticesAll.filter((n) => n.status === "pending" && n.author === sess.name);
+      pendEl.innerHTML = pend.length
+        ? `<h4 style="margin:6px 0;">${sess.isAdmin ? "അംഗീകാരം കാത്തിരിക്കുന്നവ" : "ഞാൻ അയച്ചത് (അഡ്മിൻ അംഗീകാരം കാത്ത്)"}</h4>` +
+          pend.map((n) => pendingCardHTML(n, !!sess.isAdmin)).join("")
+        : "";
+    }
+    window.renderNoticesView = renderNoticesView;
+
+    function syncTeacherBatchVisibility() {
+      const isCT = $("teacherRoleSelect") && $("teacherRoleSelect").value === "Class Teacher";
+      if ($("teacherBatchSelect")) $("teacherBatchSelect").classList.toggle("hidden", !isCT);
+      if ($("teacherBatchWrap")) $("teacherBatchWrap").classList.toggle("hidden", !isCT);
+      if (!isCT && $("teacherBatchSelect")) $("teacherBatchSelect").value = "";
+    }
+    if ($("teacherRoleSelect")) $("teacherRoleSelect").onchange = syncTeacherBatchVisibility;
+    syncTeacherBatchVisibility();
+
+    // language toggle for the teacher login card (English <-> Malayalam)
+    let uiLangML = false;
+    if ($("langToggleBtn")) $("langToggleBtn").onclick = () => {
+      uiLangML = !uiLangML;
+      document.querySelectorAll("[data-en][data-ml]").forEach((el) => {
+        el.textContent = uiLangML ? el.dataset.ml : el.dataset.en;
+      });
+    };
 
     function attRights() {
       const sess = currentSession || {};
@@ -1774,6 +1848,23 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
       } catch (e) {}
     }
 
+    function placeStaffAttendance() {
+      const sess = currentSession || {};
+      if (!(sess.isTeacher && !sess.isAdmin)) return;
+      const att = $("attendanceTab");
+      const cal = $("adm_calendar");
+      if (!att || !cal) return;
+      Array.from(att.children).forEach((c) => { if (c !== cal) c.classList.add("hidden"); });
+      att.appendChild(cal);
+      cal.classList.remove("hidden");
+      if ($("saveAttBtn")) $("saveAttBtn").classList.add("hidden");
+      const rt = attRights();
+      if (!rt.canMark && $("calMarkMode")) $("calMarkMode").classList.add("hidden");
+      restoreAttSelection();
+      renderAdminCalendar();
+      refreshAttNameList();
+    }
+
     function limitAdminPanelForTeachers() {
       const sess = currentSession || {};
       const isStaffOnly = sess.isTeacher && !sess.isAdmin;
@@ -1806,20 +1897,30 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
 
       onValue(ref(db, "notices"), (snap) => {
         const val = snap.val() || {};
-        const items = Object.values(val).reverse().filter((n) =>
-          currentSession.isAdmin || currentSession.isTeacher || n.target === "All" || n.target === currentSession.batch
-        );
-        $("noticesList").innerHTML = items.length
-          ? items.map((n) => `
-              <div class="notice-item">
-                <span class="badge">${escapeHtml(n.target)}</span>
-                <strong style="margin-left:6px;">${escapeHtml(n.title)}</strong>
-                <div class="muted">${escapeHtml(n.time || "")}</div>
-                <p style="margin:6px 0 0; white-space:pre-line;">${escapeHtml(n.body)}</p>
-              </div>
-            `).join("")
-          : "ഈ ബാച്ചിന് പുതിയ നോട്ടീസുകൾ ഇല്ല.";
+        cachedNoticesAll = Object.entries(val).map(([id, n]) => ({ id, ...n })).reverse();
+        renderNoticesView();
       });
+
+      $("pendingNoticesList").onclick = async (e) => {
+        const btn = e.target.closest("button[data-act]");
+        if (!btn || !currentSession || !currentSession.isAdmin) return;
+        const id = btn.dataset.id;
+        const item = cachedNoticesAll.find((n) => n.id === id);
+        if (!item) return;
+        const act = btn.dataset.act;
+        if (act === "approve") {
+          await update(ref(db, `notices/${id}`), { status: "approved", approvedAt: new Date().toLocaleString("en-IN") });
+        } else if (act === "edit") {
+          const t = prompt("Title", item.title);
+          if (t === null) return;
+          const b = prompt("Details", item.body);
+          if (b === null) return;
+          await update(ref(db, `notices/${id}`), { title: t.trim(), body: b.trim() });
+        } else if (act === "delete") {
+          if (!confirm("ഈ നോട്ടീസ് ഒഴിവാക്കണോ?")) return;
+          await set(ref(db, `notices/${id}`), null);
+        }
+      };
 
       onValue(ref(db, "attendance"), (snap) => {
         cachedAttendanceAll = snap.val() || {};
@@ -2167,16 +2268,17 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
         return;
       }
       const author = (currentSession && currentSession.name) ? currentSession.name : "Teacher";
-      const roleTag = (currentSession && currentSession.batch) ? currentSession.batch : "TEACHER";
       await push(ref(db, "notices"), {
         target,
-        title: `${title} (${author} • ${roleTag})`,
+        title,
         body,
+        author,
+        status: "pending",
         time: new Date().toLocaleString("en-IN")
       });
       $("teacherNoticeTitle").value = "";
       $("teacherNoticeBody").value = "";
-      setMsg("teacherNoticeMsg", `${target} ബാച്ചിന് നോട്ടീസ് അയച്ചു!`, "ok");
+      setMsg("teacherNoticeMsg", "അഡ്മിൻ അംഗീകരിച്ചാൽ മാത്രം നോട്ടീസ് കാണിക്കും. നിങ്ങളുടെ പെൻഡിങ് ലിസ്റ്റിൽ കാണാം.", "ok");
     };
 
     $("createTabBtn").onclick = async () => {
@@ -2202,6 +2304,8 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
         target: $("noticeTarget").value,
         title,
         body,
+        author: "Admin",
+        status: "approved",
         time: new Date().toLocaleString("en-IN")
       });
       $("noticeTitle").value = "";
