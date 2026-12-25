@@ -456,6 +456,27 @@
     .cal-day.present { background: #c4ddd0; border-color: #6e9584; color: #24463c; }
     .cal-day.half { background: linear-gradient(135deg, #c4ddd0 50%, #f0d9c3 50%); border-color: #b58b65; }
     .splash-title { color: #1b3430; }
+    
+.receipt-wrap { margin-bottom: 16px; overflow: hidden; }
+.receipt-slot {
+  height: 14px; border-radius: 999px;
+  background: linear-gradient(90deg, #a87f54, #f5e2ba, #9b7047);
+  box-shadow: 0 5px 12px rgba(0,0,0,.22); position: relative; z-index: 2;
+}
+.receipt-bill {
+  background: #111614; color: #f4f7f5;
+  margin: -6px 8px 0; padding: 16px; border-radius: 0 0 14px 14px;
+  border: 1px solid rgba(216,181,141,.35);
+  transform: translateY(-100%);
+  animation: billSlideDown 0.85s cubic-bezier(.22,1,.36,1) forwards;
+}
+@keyframes billSlideDown {
+  from { transform: translateY(-100%); opacity: 0.25; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.receipt-line { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed rgba(255,255,255,.15); font-size: 14px; }
+.receipt-total { display: flex; justify-content: space-between; margin-top: 10px; font-weight: 800; font-size: 16px; color: #4ade80; }
+.receipt-pending { color: #fbbf24; font-weight: 700; }
 
     .top-bar { display: none; }
     @media (max-width: 899px) {
