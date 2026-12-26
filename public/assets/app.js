@@ -308,17 +308,23 @@ const dirtyEditors = new Set();
   const sp = $("welcomeSplash");
   const skipBtn = $("splashSkipBtn");
   if (!sp) return;
-  const dismiss = () => {
+  const dismiss = (instant = false) => {
     sp.classList.add("done");
     try { sessionStorage.setItem("safa_splash_seen", "1"); } catch { /* ignore */ }
+    if (instant) sp.style.display = "none";
+    else setTimeout(() => { sp.style.display = "none"; }, 480);
   };
-  if (skipBtn) skipBtn.onclick = dismiss;
+  if (skipBtn) skipBtn.onclick = (e) => { e.stopPropagation(); dismiss(false); };
+  sp.onclick = () => dismiss(false);
   const seen = (() => {
     try { return sessionStorage.getItem("safa_splash_seen") === "1"; } catch { return true; }
   })();
-  if (!seen) {
+  if (seen) {
+    dismiss(true);
+  } else {
+    sp.style.display = "flex";
     sp.classList.remove("done");
-    setTimeout(dismiss, 3600);
+    setTimeout(() => dismiss(false), 3600);
   }
 })();
 

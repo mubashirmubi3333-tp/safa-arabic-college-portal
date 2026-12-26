@@ -127,6 +127,7 @@ p {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+  z-index: -1;
 }
 
 .splash-skip-btn {
@@ -526,10 +527,23 @@ input, select, textarea, button {
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--border);
-  font-size: 14.5px;
+  font-size: 15px;
   background: var(--input-bg);
   color: var(--ink);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+
+input, select, textarea {
+  font-size: 16px; /* Prevents forced auto-zoom & focus glitch on iPhone / iOS Safari */
+  touch-action: manipulation;
+  -webkit-user-select: text;
+  user-select: text;
+  position: relative;
+}
+
+input:not([type="checkbox"]):not([type="radio"]), textarea {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 textarea {

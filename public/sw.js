@@ -1,4 +1,4 @@
-const CACHE_NAME = "safa-portal-v1";
+const CACHE_NAME = "safa-portal-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
