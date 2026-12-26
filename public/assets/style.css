@@ -1785,6 +1785,24 @@ tbody tr:last-child td {
   align-items: center;
 }
 
+@media (max-width: 520px) {
+  .fee-item-edit-row {
+    grid-template-columns: 1fr 38px;
+    gap: 6px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .fee-item-edit-row input[type="text"] {
+    grid-column: 1 / -1;
+  }
+  .fee-item-edit-row input[type="number"] {
+    grid-column: 1 / 2;
+  }
+  .fee-item-edit-row button {
+    grid-column: 2 / 3;
+  }
+}
+
 .fee-total-preview {
   display: flex;
   justify-content: space-between;

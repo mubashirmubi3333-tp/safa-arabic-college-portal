@@ -2255,20 +2255,45 @@ if ($("previewFeeReceiptBtn")) {
 
 if ($("saveFeeRecordBtn")) {
   $("saveFeeRecordBtn").onclick = async () => {
-    if (!isAdmin()) return;
+    if (!isAdmin()) {
+      setMsg("feeRecordMsg", "ഫീസ് സേവ് ചെയ്യാൻ Admin ആയി ലോഗിൻ ചെയ്യണം.", "err");
+      toast("Admin login required.", "err");
+      return;
+    }
     const rawName = $("feeStuName").value.trim();
-    if (!rawName) return setMsg("feeRecordMsg", "Student Name നൽകുക.", "err");
+    if (!rawName) {
+      setMsg("feeRecordMsg", "മുകളിൽ Student Name നൽകുക.", "err");
+      toast("Student Name നൽകുക.", "err");
+      $("feeStuName")?.focus();
+      return;
+    }
     const rec = collectFeeFormRecord();
     if (!rec.items.length) {
-      return setMsg("feeRecordMsg", "കുറഞ്ഞത് ഒരു Fee Item-ഉം തുകയും (₹) നൽകുക.", "err");
+      setMsg("feeRecordMsg", "കുറഞ്ഞത് ഒരു Fee Item-ഉം തുകയും (₹) നൽകുക.", "err");
+      toast("കുറഞ്ഞത് ഒരു Fee Item-ഉം തുകയും നൽകുക.", "err");
+      return;
     }
-    const stuKey = await resolveStudentKeyForUI(rec.batch, rawName);
-    const payload = { ...rec, name: rawName, updatedAt: new Date().toISOString() };
-    await set(ref(db, `feeRecords/${stuKey}`), payload);
-    setMsg("feeRecordMsg", "ഫീസ് രസീത് സേവ് ചെയ്തു! താഴെ നിന്ന് എപ്പോൾ വേണമെങ്കിലും Edit / Delete ചെയ്യാം.", "ok");
-    toast("Fee receipt saved!", "ok");
-    showAdminReceiptPreview(payload, false);
-    resetFeeForm();
+    const btn = $("saveFeeRecordBtn");
+    btn.disabled = true;
+    setMsg("feeRecordMsg", "സേവ് ചെയ്യുന്നു...");
+    try {
+      const stuKey = await resolveStudentKeyForUI(rec.batch, rawName);
+      const payload = { ...rec, name: rawName, updatedAt: new Date().toISOString() };
+      await set(ref(db, `feeRecords/${stuKey}`), payload);
+      setMsg("feeRecordMsg", "ഫീസ് രസീത് സേവ് ചെയ്തു! താഴെ നിന്ന് എപ്പോൾ വേണമെങ്കിലും Edit / Delete ചെയ്യാം.", "ok");
+      toast("Fee receipt saved!", "ok");
+      showAdminReceiptPreview(payload, false);
+      resetFeeForm();
+    } catch (err) {
+      const code = err?.code || "";
+      const msg = code === "PERMISSION_DENIED" || String(err?.message || "").includes("permission_denied")
+        ? "Firebase Rules Error (PERMISSION_DENIED): Firebase Console → Safa-Arabic-edu-hub → Realtime Database → Rules-ൽ പുതിയ feeRecords റൂൾ Publish ചെയ്തിട്ടുണ്ടോ എന്ന് ഉറപ്പാക്കുക."
+        : ("സേവ് ചെയ്യാനായില്ല: " + (err?.message || "വീണ്ടും ശ്രമിക്കുക."));
+      setMsg("feeRecordMsg", msg, "err");
+      toast("Save failed: " + (code || "Check Firebase Rules"), "err");
+    } finally {
+      btn.disabled = false;
+    }
   };
 }
 
@@ -2306,8 +2331,12 @@ if ($("allFeeRecordsList")) {
     if (delBtn) {
       const rec = cachedFeeRecords[delBtn.dataset.delFee];
       if (!confirm(`Delete fee receipt for "${rec?.name || "this student"}"?`)) return;
-      await set(ref(db, `feeRecords/${delBtn.dataset.delFee}`), null);
-      toast("Fee record deleted.", "ok");
+      try {
+        await set(ref(db, `feeRecords/${delBtn.dataset.delFee}`), null);
+        toast("Fee record deleted.", "ok");
+      } catch (err) {
+        toast("Delete failed: " + (err?.message || "Permission denied"), "err");
+      }
     }
   };
 }
