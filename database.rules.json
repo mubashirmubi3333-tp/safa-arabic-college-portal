@@ -1,0 +1,108 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "students": {
+      ".read": "auth != null && auth.uid === 'REPLACE_WITH_YOUR_ADMIN_UID'",
+      "$k": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.hasChildren(['name', 'batch', 'pinHash'])"
+      }
+    },
+    "studentDirectory": {
+      ".read": true,
+      "$k": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['name', 'batch'])"
+      }
+    },
+    "staffAccounts": {
+      ".read": "auth != null && auth.uid === 'REPLACE_WITH_YOUR_ADMIN_UID'",
+      "$k": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.hasChildren(['name', 'role', 'pinHash'])"
+      }
+    },
+    "loginLogs": {
+      ".read": "auth != null && auth.uid === 'REPLACE_WITH_YOUR_ADMIN_UID'",
+      "$id": {
+        ".write": "!data.exists()",
+        ".validate": "newData.hasChildren(['name', 'batch', 'time'])"
+      }
+    },
+    "resetRequests": {
+      ".read": "auth != null && auth.uid === 'REPLACE_WITH_YOUR_ADMIN_UID'",
+      "$id": {
+        ".write": "!data.exists() || (auth != null && auth.uid === 'REPLACE_WITH_YOUR_ADMIN_UID')"
+      }
+    },
+    "notices": {
+      ".read": true,
+      "$id": {
+        ".write": true
+      }
+    },
+    "settings": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'REPLACE_WITH_YOUR_ADMIN_UID'"
+    },
+    "academicCalendar": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'REPLACE_WITH_YOUR_ADMIN_UID'"
+    },
+    "customTabs": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'REPLACE_WITH_YOUR_ADMIN_UID'"
+    },
+    "resultsMeta": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'REPLACE_WITH_YOUR_ADMIN_UID'"
+    },
+    "results": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'REPLACE_WITH_YOUR_ADMIN_UID'"
+    },
+    "arabicDay": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'REPLACE_WITH_YOUR_ADMIN_UID'"
+    },
+    "teamPoints": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'REPLACE_WITH_YOUR_ADMIN_UID'"
+    },
+    "feeRecords": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'REPLACE_WITH_YOUR_ADMIN_UID'"
+    },
+    "attendance": {
+      ".read": true,
+      ".write": true
+    },
+    "attendanceCalendar": {
+      ".read": true,
+      ".write": true
+    },
+    "leaveRequests": {
+      ".read": true,
+      ".write": true
+    },
+    "materials": {
+      ".read": true,
+      ".write": true
+    },
+    "internalMarks": {
+      ".read": true,
+      ".write": true
+    },
+    "programs": {
+      ".read": true,
+      ".write": true
+    },
+    "teams": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}

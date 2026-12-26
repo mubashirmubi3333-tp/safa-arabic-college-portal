@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#294b46" />
+  <meta name="description" content="Safa Arabic College Student, Teachers & Admin Portal — Notices, Attendance, Timetable, Results, Syllabus, Fees & College Programs." />
+  <title>Safa Arabic College Portal</title>
+  <link rel="icon" id="faviconLink" type="image/jpeg" href="./assets/logo.jpg" />
+  <link rel="apple-touch-icon" id="appleIconLink" href="./assets/logo.jpg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/style.css" />
+  <script>
+    (function () {
+      var role = "student";
+      try {
+        var seg = location.pathname.replace(/\/+$/, "").split("/").pop().replace(/\.html?$/i, "").toLowerCase();
+        if (seg === "index" || seg === "student") seg = "";
+        var q = (new URLSearchParams(location.search).get("role") || "").toLowerCase();
+        var h = location.hash.replace(/^#\/?/, "").toLowerCase();
+        var raw = seg || q || h;
+        if (/^(teacher|teachers|staff)$/.test(raw)) role = "teacher";
+        else if (/^(admin|administrator)$/.test(raw)) role = "admin";
+      } catch (e) {}
+      window.APP_ROLE = role;
+      document.documentElement.setAttribute("data-role", role);
+      var titles = { student: "Student Portal", teacher: "Teachers Portal", admin: "Admin Portal" };
+      document.title = "Safa Arabic College — " + titles[role];
+      if (role !== "student") {
+        var m = document.createElement("meta");
+        m.name = "robots";
+        m.content = "noindex, nofollow";
+        document.head.appendChild(m);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <!-- Welcome Splash (plays once per session + Skip button) -->
+  <div id="welcomeSplash" class="done" aria-hidden="true">
+    <div class="splash-book" aria-hidden="true">
+      <div class="book-rig">
+        <div class="bk-back"></div>
+        <div class="bk-block"></div>
+        <div class="bk-leaf bk-page p2"><div class="bk-face front"></div><div class="bk-face back"></div></div>
+        <div class="bk-leaf bk-page p1"><div class="bk-face front"></div><div class="bk-face back"></div></div>
+        <div class="bk-leaf bk-cover">
+          <div class="bk-face front">
+            <div class="bk-emblem">ص</div>
+            <div class="bk-ar">كلية صفا العربية</div>
+            <div class="bk-en">Safa Arabic College</div>
+          </div>
+          <div class="bk-face back"></div>
+        </div>
+      </div>
+    </div>
+    <div class="splash-content">
+      <img id="splashLogoImg" class="splash-logo" src="./assets/logo.jpg" alt="Safa Arabic College Logo" />
+      <div class="splash-title">WELCOME</div>
+      <div class="splash-sub">Safa Arabic College</div>
+    </div>
+    <button type="button" id="splashSkipBtn" class="splash-skip-btn" data-en="Skip →" data-ml="ഒഴിവാക്കുക →">Skip →</button>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastHost" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="logo-box">
+        <img id="headerLogoImg" src="./assets/logo.jpg" alt="Safa Arabic College Emblem" />
+      </div>
+      <div class="college-header-details">
+        <h1 class="college-header-title" style="margin:0;">Safa Arabic College</h1>
+        <div class="college-header-affiliation">Affiliated to University of Calicut</div>
+        <div class="college-header-address">Pookkattiri, PO, Valanchery, Malappuram</div>
+        <div class="college-header-contact">
+          <a href="tel:04942988821">0494 2988821</a>
+          <span aria-hidden="true"> • </span>
+          <a href="tel:04942988826">2988826</a>
+          <span aria-hidden="true"> • </span>
+          <a href="mailto:safaarabiccollege@gmail.com">safaarabiccollege@gmail.com</a>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="headerLangBtn" class="icon-btn" title="Switch Language" aria-label="Switch Language" style="padding:7px 10px; font-size:12px; font-weight:700;">മ</button>
+      <button type="button" id="headerNotifBtn" class="icon-btn" title="Enable Notifications" aria-label="Enable Notifications">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span id="headerNotifDot" class="notif-dot"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Top Navigation Bar -->
+  <nav class="top-bar" id="topBar" aria-label="Quick navigation">
+    <button data-tab="noticesTab" class="tab-btn active" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <span data-en="Notices" data-ml="നോട്ടീസ്">Notices</span>
+    </button>
+    <button data-tab="attendanceTab" class="tab-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 13l2 2 4-4"/></svg>
+      <span data-en="Attendance" data-ml="ഹാജർ">Attendance</span>
+    </button>
+    <button data-tab="timetableTab" class="tab-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/><path d="M8 15h3M13 15h3"/></svg>
+      <span data-en="Timetable" data-ml="ടൈംടേബിൾ">Timetable</span>
+    </button>
+    <button data-tab="resultsTab" class="tab-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg>
+      <span data-en="Results" data-ml="റിസൾട്ട്">Results</span>
+    </button>
+    <button data-tab="arabicDayTab" class="tab-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6.5 7 .9-5.1 4.8 1.3 7-6.2-3.5-6.2 3.5 1.3-7L2 9.4l7-.9z"/></svg>
+      <span data-en="Programs" data-ml="പ്രോഗ്രാം">Programs</span>
+    </button>
+    <button id="bottomMenuBtn" type="button" class="tab-btn" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span data-en="Menu" data-ml="മെനു">Menu</span>
+    </button>
+  </nav>
+
+  <div id="navOverlay" class="nav-overlay"></div>
+
+  <!-- Sidebar Navigation (inside portal) -->
+  <nav id="tabBar" aria-label="Main navigation">
+    <div class="nav-user">
+      <div class="nav-avatar" id="navAvatar">?</div>
+      <div style="min-width:0;">
+        <div id="navName" class="nav-name"></div>
+        <div id="navRole" class="nav-role"></div>
+      </div>
+    </div>
+    <div class="nav-section">
+      <span data-en="Menu" data-ml="മെനു">Menu</span>
+      <button type="button" id="navLangBtn" class="secondary btn-sm" style="padding:3px 8px; font-size:11px;">മലയാളം</button>
+    </div>
+
+    <button data-tab="noticesTab" class="tab-btn active" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <span data-en="Notices" data-ml="നോട്ടീസുകൾ">Notices</span>
+    </button>
+    <button data-tab="attendanceTab" class="tab-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 13l2 2 4-4"/></svg>
+      <span data-en="Attendance" data-ml="അറ്റൻഡൻസ്">Attendance</span>
+    </button>
+    <button data-tab="timetableTab" class="tab-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/><path d="M8 15h3M13 15h3"/></svg>
+      <span data-en="Timetable" data-ml="ടൈംടേബിൾ">Timetable</span>
+    </button>
+    <button data-tab="resultsTab" class="tab-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg>
+      <span data-en="Results" data-ml="റിസൾട്ട്">Results</span>
+    </button>
+    <button data-tab="syllabusTab" class="tab-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span data-en="Syllabus & Notes" data-ml="സിലബസ് / നോട്ട്സ്">Syllabus &amp; Notes</span>
+    </button>
+    <button data-tab="feesTab" class="tab-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg>
+      <span data-en="Fees" data-ml="ഫീസ്">Fees</span>
+    </button>
+    <button data-tab="arabicDayTab" class="tab-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6.5 7 .9-5.1 4.8 1.3 7-6.2-3.5-6.2 3.5 1.3-7L2 9.4l7-.9z"/></svg>
+      <span data-en="Programs" data-ml="പ്രോഗ്രാമുകൾ">Programs</span>
+    </button>
+
+    <!-- Custom Tabs injected here -->
+    <div id="customTabBtns" style="display:flex; flex-direction:column; gap:4px;"></div>
+
+    <!-- Admin Panel Button (fixed! now visible to Admin inside sidebar) -->
+    <button data-tab="adminTab" class="tab-btn nav-admin-btn hidden" id="adminTabBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+      <span data-en="Admin Panel" data-ml="അഡ്മിൻ പാനൽ">Admin Panel</span>
+    </button>
+
+    <button id="logoutBtn" class="hidden" type="button" data-en="Logout" data-ml="ലോഗ് ഔട്ട്">Logout</button>
+  </nav>
+
+  <main class="container">
+    <!-- PWA Install Banner (shows when browser supports install) -->
+    <div id="installBanner" class="install-banner hidden">
+      <div>
+        <strong data-en="Install Safa College App" data-ml="സഫ കോളേജ് ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക">Install Safa College App</strong>
+        <div class="muted small" data-en="Quick access from your home screen." data-ml="ഹോം സ്ക്രീനിൽ നിന്ന് വേഗത്തിൽ തുറക്കാം.">Quick access from your home screen.</div>
+      </div>
+      <div class="row-tight">
+        <button type="button" id="installAppBtn" class="btn-auto secondary" data-en="Install" data-ml="ഇൻസ്റ്റാൾ">Install</button>
+        <button type="button" id="installDismissBtn" class="btn-auto outline" data-en="Later" data-ml="പിന്നീട്">Later</button>
+      </div>
+    </div>
+
+    <!-- LOGIN SECTION -->
+    <section class="card" id="loginSection">
+      <div class="login-brand">
+        <img id="loginLogoImg" class="login-logo" src="./assets/logo.jpg" alt="Safa Arabic College Logo" />
+        <h2 style="margin-bottom:2px;">Safa Arabic College</h2>
+        <div class="muted small">Affiliated to University of Calicut</div>
+      </div>
+
+      <!-- STUDENT LOGIN -->
+      <div id="studentPageView" class="role-page hidden">
+        <div class="role-page-head">
+          <div>
+            <h3 style="margin:0;" data-en="Student Login / Sign Up" data-ml="വിദ്യാർത്ഥി ലോഗിൻ / സൈൻ അപ്പ്">Student Login / Sign Up</h3>
+            <div class="muted small" data-en="For F1 • F2 • F3 students" data-ml="F1 • F2 • F3 വിദ്യാർത്ഥികൾക്ക്">For F1 • F2 • F3 students</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="loginName" data-en="Full Name" data-ml="പേര്">Full Name</label>
+            <input id="loginName" placeholder="Your Name (പേര് നൽകുക)" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="loginAdmNo" data-en="Admission / Reg No (optional)" data-ml="അഡ്മിഷൻ നമ്പർ (ഓപ്ഷണൽ)">Admission / Reg No (optional)</label>
+            <input id="loginAdmNo" placeholder="e.g. SAFA2026-01 (optional)" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="loginBatch" data-en="Batch" data-ml="ബാച്ച്">Batch</label>
+            <select id="loginBatch">
+              <option value="">Select Batch (ബാച്ച്)</option>
+              <option value="F1">F1 (1st Year)</option>
+              <option value="F2">F2 (2nd Year)</option>
+              <option value="F3">F3 (3rd Year)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="loginPin" data-en="4-digit PIN" data-ml="4-അക്ക PIN">4-digit PIN</label>
+            <input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" autocomplete="current-password" />
+          </div>
+        </div>
+        <p class="muted small" style="margin-top:8px;" data-en="Malayalam or English names are both supported. Adding Admission No avoids duplicate-name issues." data-ml="മലയാളത്തിലും ഇംഗ്ലീഷിലും പേര് നൽകാം. ഒരേ പേരുള്ളവർക്ക് പ്രശ്നമുണ്ടാകാതിരിക്കാൻ Admission No നൽകുക.">
+          Malayalam or English names are both supported. Adding Admission No avoids duplicate-name issues.
+        </p>
+        <div style="margin-top:10px;">
+          <button id="saveLoginBtn" type="button" data-en="Student Login" data-ml="വിദ്യാർത്ഥി ലോഗിൻ">Student Login</button>
+        </div>
+        <button class="link-btn" id="forgotPinBtn" type="button" data-en="Forgot PIN / Reset Request" data-ml="PIN മറന്നോ? / Reset Request">Forgot PIN / Reset Request</button>
+        <div id="resetBox" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+          <p class="muted small" data-en="Enter your registered name & batch to request a PIN reset from Admin." data-ml="PIN മറന്നുപോയാൽ രജിസ്റ്റർ ചെയ്ത പേരും ബാച്ചും നൽകി അഡ്മിന് Reset Request അയക്കാം.">
+            Enter your registered name &amp; batch to request a PIN reset from Admin.
+          </p>
+          <div class="row">
+            <input id="resetName" placeholder="Registered Name" />
+            <input id="resetAdmNo" placeholder="Admission No (if used)" />
+            <select id="resetBatch">
+              <option value="F1">F1</option>
+              <option value="F2">F2</option>
+              <option value="F3">F3</option>
+            </select>
+            <button class="secondary" id="sendResetBtn" type="button" data-en="Send Reset Request" data-ml="Reset Request അയക്കുക">Send Reset Request</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEACHER LOGIN -->
+      <div id="teacherPageView" class="role-page hidden">
+        <div class="role-page-head">
+          <div>
+            <h3 style="margin:0;" data-en="Teachers Login / Sign Up" data-ml="അധ്യാപക ലോഗിൻ / സൈൻ അപ്പ്">Teachers Login / Sign Up</h3>
+            <div class="muted small">Teacher • Class Teacher • Principal</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="teacherRoleSelect" data-en="Role" data-ml="പദവി">Role</label>
+            <select id="teacherRoleSelect">
+              <option value="Teacher">Teacher (ടീച്ചർ)</option>
+              <option value="Class Teacher">Class Teacher (ക്ലാസ് ടീച്ചർ)</option>
+              <option value="Principal">Principal (പ്രിൻസിപ്പാൾ)</option>
+            </select>
+          </div>
+          <div class="field hidden" id="teacherBatchField">
+            <label for="teacherBatchSelect" data-en="Assigned Batch" data-ml="ക്ലാസ് ടീച്ചർ ബാച്ച്">Assigned Batch</label>
+            <select id="teacherBatchSelect">
+              <option value="">Select Batch</option>
+              <option value="F1">F1 (1st Year)</option>
+              <option value="F2">F2 (2nd Year)</option>
+              <option value="F3">F3 (3rd Year)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="teacherNameInput" data-en="Teacher Name" data-ml="അധ്യാപകന്റെ പേര്">Teacher Name</label>
+            <input id="teacherNameInput" placeholder="Name (പേര്)" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="teacherCodeInput" data-en="Personal Code (min 4 chars)" data-ml="സ്വന്തം കോഡ് (കുറഞ്ഞത് 4 അക്ഷരം)">Personal Code (min 4 chars)</label>
+            <input id="teacherCodeInput" type="password" placeholder="Your personal code" autocomplete="current-password" />
+          </div>
+          <div class="field">
+            <label for="teacherInviteInput" data-en="College Staff Invite Code (first signup)" data-ml="കോളേജ് സ്റ്റാഫ് കോഡ് (ആദ്യ സൈൻ അപ്പിന്)">College Staff Invite Code (first signup)</label>
+            <input id="teacherInviteInput" type="password" placeholder="Ask Admin for Staff Code" autocomplete="off" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="secondary" id="teacherLoginBtn" type="button" data-en="Teacher Login" data-ml="ടീച്ചർ ലോഗിൻ">Teacher Login</button>
+        </div>
+        <p class="muted small" style="margin-top:8px;" data-en="New staff accounts require the College Staff Code set by Admin (prevents unauthorized Principal/Teacher signups)." data-ml="പുതിയ അധ്യാപക അക്കൗണ്ടുകൾക്ക് അഡ്മിൻ സെറ്റ് ചെയ്ത Staff Code നിർബന്ധമാണ് (സുരക്ഷയ്ക്കായി).">
+          New staff accounts require the College Staff Code set by Admin (prevents unauthorized Principal/Teacher signups).
+        </p>
+      </div>
+
+      <!-- ADMIN LOGIN -->
+      <div id="adminPageView" class="role-page hidden">
+        <div class="role-page-head">
+          <div>
+            <h3 style="margin:0;" data-en="Admin Login" data-ml="അഡ്മിൻ ലോഗിൻ">Admin Login</h3>
+            <div class="muted small" data-en="Secured by Firebase Authentication" data-ml="Firebase Authentication വഴി സുരക്ഷിതം">Secured by Firebase Authentication</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="adminEmailInput" data-en="Admin Email" data-ml="അഡ്മിൻ ഇമെയിൽ">Admin Email</label>
+            <input id="adminEmailInput" type="email" autocomplete="username" placeholder="admin@example.com" />
+          </div>
+          <div class="field">
+            <label for="adminCodeInput" data-en="Admin Password" data-ml="അഡ്മിൻ പാസ്‌വേഡ്">Admin Password</label>
+            <input id="adminCodeInput" type="password" autocomplete="current-password" placeholder="Admin Password" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <button id="adminLoginBtn" type="button" data-en="Login to Admin Panel" data-ml="അഡ്മിൻ പാനലിൽ പ്രവേശിക്കുക">Login to Admin Panel</button>
+        </div>
+      </div>
+
+      <div id="loginMsg" class="status-msg" role="alert"></div>
+
+      <div class="role-switcher" aria-label="Switch login portal">
+        <a class="role-pill-link" id="roleLinkStudent" href="./?role=student" data-en="Student" data-ml="വിദ്യാർത്ഥി">Student</a>
+        <a class="role-pill-link" id="roleLinkTeacher" href="./?role=teacher" data-en="Teachers" data-ml="അധ്യാപകർ">Teachers</a>
+        <a class="role-pill-link" id="roleLinkAdmin" href="./?role=admin" data-en="Admin" data-ml="അഡ്മിൻ">Admin</a>
+      </div>
+    </section>
+
+    <!-- PORTAL SECTION -->
+    <section id="portalSection" class="hidden">
+      <div class="card portal-user-bar">
+        <div class="row-tight">
+          <span class="badge" id="userBadge">F1</span>
+          <strong id="userDisplay"></strong>
+          <span class="muted small" id="userAdmDisplay"></span>
+        </div>
+        <div class="row-tight">
+          <span class="muted small" id="notifStatus">Notifications: Checking...</span>
+          <button class="secondary btn-sm hidden" id="notifBtnPortal" type="button" data-en="Allow Alerts" data-ml="അലർട്ട് അനുവദിക്കുക">Allow Alerts</button>
+        </div>
+      </div>
+
+      <div class="search-bar-wrap" id="portalSearchWrap">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3d5653" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-left:4px;">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="portalSearchInput" type="search" placeholder="Search notices, programs, materials, students..." />
+        <button class="secondary btn-sm" id="portalSearchClear" type="button" data-en="Clear" data-ml="മായ്ക്കുക">Clear</button>
+      </div>
+
+      <!-- TAB: NOTICES -->
+      <div class="card tab-panel" id="noticesTab">
+        <div class="card-head">
+          <h3 data-en="Notices & Updates" data-ml="നോട്ടീസുകളും അപ്‌ഡേറ്റുകളും">Notices &amp; Updates</h3>
+          <span class="badge" id="noticeCountBadge">0</span>
+        </div>
+        <div id="teacherNoticeBox" class="teacher-notice-box hidden">
+          <h4 id="noticeComposerHeading" data-en="Post Notice / Assignment / Seminar" data-ml="നോട്ടീസ് / അസൈൻമെന്റ് / സെമിനാർ ചേർക്കുക">Post Notice / Assignment / Seminar</h4>
+          <p class="muted small" id="noticeComposerHint" data-en="Admin notices publish directly. Teacher notices go to Admin approval." data-ml="അഡ്മിൻ നോട്ടീസുകൾ ഉടൻ പ്രസിദ്ധീകരിക്കും. അധ്യാപക നോട്ടീസുകൾ അഡ്മിൻ അംഗീകാരത്തിന് പോകും.">
+            Admin notices publish directly. Teacher notices go to Admin approval.
+          </p>
+          <div class="row">
+            <select id="teacherNoticeTarget">
+              <option value="All">All Batches (എല്ലാവർക്കും)</option>
+              <option value="F1">F1 Only</option>
+              <option value="F2">F2 Only</option>
+              <option value="F3">F3 Only</option>
+            </select>
+            <input id="teacherNoticeTitle" placeholder="Title (e.g. Tomorrow Seminar / Exam Update)" />
+          </div>
+          <textarea id="teacherNoticeBody" rows="3" placeholder="Details (വിവരങ്ങൾ നൽകുക)..." style="margin-top:8px;"></textarea>
+          <div class="row-tight" style="margin-top:8px;">
+            <button id="teacherPostNoticeBtn" class="btn-auto" type="button" data-en="Send Notice" data-ml="നോട്ടീസ് അയക്കുക">Send Notice</button>
+          </div>
+          <div id="teacherNoticeMsg" class="status-msg"></div>
+        </div>
+        <div id="noticesList" class="muted">Loading...</div>
+        <div id="pendingNoticesList" style="margin-top:14px;"></div>
+      </div>
+
+      <!-- TAB: ATTENDANCE -->
+      <div class="card tab-panel hidden" id="attendanceTab">
+        <div class="card-head">
+          <h3 data-en="Attendance & Academic Calendar" data-ml="അറ്റൻഡൻസും അക്കാദമിക് കലണ്ടറും">Attendance &amp; Academic Calendar</h3>
+          <button type="button" id="exportAttCsvBtn" class="outline btn-sm hidden" data-en="Export CSV ↓" data-ml="CSV ഡൗൺലോഡ് ↓">Export CSV ↓</button>
+        </div>
+
+        <!-- Staff/Admin Attendance Sub-View Toggle -->
+        <div id="staffAttTools" class="hidden" style="margin-bottom:14px;">
+          <div class="adm-subtabs">
+            <button type="button" class="adm-subtab-btn active" data-attview="att_rollcall" data-en="Bulk Daily Roll-Call" data-ml="ദിവസേന ഹാജർ (Roll-Call)">Bulk Daily Roll-Call</button>
+            <button type="button" class="adm-subtab-btn" data-attview="att_calendar" data-en="Individual Calendar & Holidays" data-ml="കലണ്ടറും അവധികളും">Individual Calendar &amp; Holidays</button>
+            <button type="button" class="adm-subtab-btn" data-attview="att_leaves" data-en="Leave Requests" data-ml="ലീവ് അപേക്ഷകൾ">Leave Requests <span id="leaveReqCountPill" class="badge warn hidden">0</span></button>
+            <button type="button" class="adm-subtab-btn" data-attview="att_summary" data-en="Summary Table" data-ml="സംഗ്രഹ പട്ടിക">Summary Table</button>
+          </div>
+
+          <!-- Bulk Roll-Call Panel -->
+          <div id="att_rollcall" class="att-subpanel">
+            <div class="row">
+              <div class="field">
+                <label for="rcDate" data-en="Date" data-ml="തീയതി">Date</label>
+                <input id="rcDate" type="date" />
+              </div>
+              <div class="field">
+                <label for="rcBatch" data-en="Batch" data-ml="ബാച്ച്">Batch</label>
+                <select id="rcBatch">
+                  <option value="F1">F1 (1st Year)</option>
+                  <option value="F2">F2 (2nd Year)</option>
+                  <option value="F3">F3 (3rd Year)</option>
+                </select>
+              </div>
+              <div class="field" style="justify-content:flex-end;">
+                <label>&nbsp;</label>
+                <button type="button" id="rcLoadBtn" class="secondary" data-en="Load Class List" data-ml="ക്ലാസ് ലിസ്റ്റ് കാണുക">Load Class List</button>
+              </div>
+            </div>
+            <div id="rcHolidayWarn" class="hol-note hidden"></div>
+            <div class="row-tight" style="margin-top:10px;">
+              <button type="button" id="rcAllPresentBtn" class="outline btn-sm" data-en="Mark All Present" data-ml="എല്ലാവർക്കും P">Mark All Present</button>
+              <button type="button" id="rcSaveAllBtn" class="btn-auto" data-en="Save Batch Attendance" data-ml="എല്ലാവരുടെയും ഹാജർ സേവ് ചെയ്യുക">Save Batch Attendance</button>
+            </div>
+            <div id="rcList" class="rollcall-list"></div>
+            <div id="rcMsg" class="status-msg"></div>
+          </div>
+
+          <!-- Individual Calendar & Holidays Panel (accessible by BOTH Class Teacher & Admin!) -->
+          <div id="att_calendar" class="att-subpanel hidden">
+            <div class="row">
+              <div class="field">
+                <label for="attBatch" data-en="Batch" data-ml="ബാച്ച്">Batch</label>
+                <select id="attBatch">
+                  <option value="F1">F1</option>
+                  <option value="F2">F2</option>
+                  <option value="F3">F3</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="attStudentName" data-en="Student" data-ml="വിദ്യാർത്ഥി">Student</label>
+                <input id="attStudentName" list="attStuList" placeholder="Select or type student name" />
+                <datalist id="attStuList"></datalist>
+              </div>
+              <div class="field">
+                <label for="calMarkMode" data-en="Click Action" data-ml="ക്ലിക്ക് ചെയ്യുമ്പോൾ">Click Action</label>
+                <select id="calMarkMode">
+                  <option value="P">Present (P - ഹാജർ)</option>
+                  <option value="A">Absent (A - ആബ്സന്റ്)</option>
+                  <option value="HD">Half-Day (½ - പകുതി ദിവസം)</option>
+                  <option value="L">Leave (L - ലീവ്)</option>
+                  <option value="H">College Holiday (H - അവധി)</option>
+                  <option value="C">Clear Date (നീക്കം ചെയ്യുക)</option>
+                </select>
+              </div>
+            </div>
+            <div class="row" style="margin-top:8px;">
+              <input id="calHolNote" placeholder="Holiday note (optional, e.g. Eid / Christmas)" />
+              <button class="secondary" id="loadStuCalBtn" type="button" data-en="Load Student Calendar" data-ml="കലണ്ടർ ലോഡ് ചെയ്യുക">Load Student Calendar</button>
+            </div>
+            <div class="cal-wrap">
+              <div class="cal-head">
+                <button id="admCalPrev" type="button">‹ Prev</button>
+                <div class="cal-title" id="admCalTitle">Month Year</div>
+                <button id="admCalNext" type="button">Next ›</button>
+              </div>
+              <div class="cal-grid" id="admCalGrid"></div>
+              <div class="cal-legend">
+                <span><i class="dot p"></i> Present (P)</span>
+                <span><i class="dot a"></i> Absent (A)</span>
+                <span><i class="dot hd"></i> Half-Day (½)</span>
+                <span><i class="dot l"></i> Leave (L)</span>
+                <span><i class="dot h"></i> Holiday (H)</span>
+              </div>
+              <div id="admCalMsg" class="status-msg"></div>
+            </div>
+            <div id="admDaySummary" class="notice-item" style="margin-top:12px;"></div>
+            <details id="manualOverrideBox" style="margin-top:12px;">
+              <summary class="muted" style="cursor:pointer; font-weight:700;">Quick Manual Override (Present / Total Days)</summary>
+              <div class="row" style="margin-top:8px;">
+                <input id="attPresent" type="number" min="0" step="0.5" placeholder="Present Days" />
+                <input id="attTotal" type="number" min="1" step="0.5" placeholder="Total Working Days" />
+                <button class="secondary" id="saveAttBtn" type="button">Save Manual Totals</button>
+              </div>
+            </details>
+          </div>
+
+          <!-- Staff Leave Requests Panel -->
+          <div id="att_leaves" class="att-subpanel hidden">
+            <h4 data-en="Student Leave Requests" data-ml="വിദ്യാർത്ഥികളുടെ ലീവ് അപേക്ഷകൾ">Student Leave Requests</h4>
+            <div id="staffLeaveList" class="muted">No leave requests yet.</div>
+          </div>
+
+          <!-- Summary Table Panel -->
+          <div id="att_summary" class="att-subpanel hidden">
+            <div id="staffAttSummaryTable" class="muted">Loading...</div>
+          </div>
+        </div>
+
+        <!-- Student Personal Attendance View -->
+        <div id="studentAttView">
+          <div id="attendanceBox" class="muted">Loading...</div>
+          <div class="cal-wrap" id="studentCalWrap">
+            <div class="cal-head">
+              <button id="stuCalPrev" type="button">‹ Prev</button>
+              <div class="cal-title" id="stuCalTitle">Month Year</div>
+              <button id="stuCalNext" type="button">Next ›</button>
+            </div>
+            <div class="cal-grid" id="stuCalGrid"></div>
+            <div class="cal-legend">
+              <span><i class="dot p"></i> Present (P)</span>
+              <span><i class="dot a"></i> Absent (A)</span>
+              <span><i class="dot hd"></i> Half-Day (½)</span>
+              <span><i class="dot l"></i> Leave (L)</span>
+              <span><i class="dot h"></i> Holiday (H)</span>
+            </div>
+            <div id="stuHolNotes"></div>
+          </div>
+
+          <hr class="sep" />
+          <div id="studentLeaveSection">
+            <h4 data-en="Apply for Leave" data-ml="ലീവ് അപേക്ഷ അയക്കുക">Apply for Leave</h4>
+            <div class="row">
+              <div class="field">
+                <label for="leaveFromDate" data-en="From Date" data-ml="തുടങ്ങുന്ന തീയതി">From Date</label>
+                <input id="leaveFromDate" type="date" />
+              </div>
+              <div class="field">
+                <label for="leaveToDate" data-en="To Date" data-ml="അവസാനിക്കുന്ന തീയതി">To Date</label>
+                <input id="leaveToDate" type="date" />
+              </div>
+            </div>
+            <textarea id="leaveReasonInput" rows="2" placeholder="Reason for leave (കാരണം)..." style="margin-top:8px;"></textarea>
+            <button type="button" id="submitLeaveBtn" class="btn-auto secondary" style="margin-top:8px;" data-en="Submit Leave Request" data-ml="ലീവ് അപേക്ഷ സമർപ്പിക്കുക">Submit Leave Request</button>
+            <div id="leaveMsg" class="status-msg"></div>
+            <div id="myLeaveRequestsList" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: TIMETABLE -->
+      <div class="card tab-panel hidden" id="timetableTab">
+        <div class="card-head">
+          <h3 data-en="Class Timetable" data-ml="ക്ലാസ് ടൈംടേബിൾ">Class Timetable</h3>
+          <div class="tt-batch-bar" style="margin:0;">
+            <button type="button" class="adm-subtab-btn active" data-ttbatch="F1">F1</button>
+            <button type="button" class="adm-subtab-btn" data-ttbatch="F2">F2</button>
+            <button type="button" class="adm-subtab-btn" data-ttbatch="F3">F3</button>
+          </div>
+        </div>
+        <div id="ttGridWrap" class="table-wrap"></div>
+        <div id="ttAdminActions" class="hidden" style="margin-top:10px;">
+          <button type="button" id="saveTtGridBtn" class="btn-auto" data-en="Save Timetable Grid" data-ml="ടൈംടേബിൾ സേവ് ചെയ്യുക">Save Timetable Grid</button>
+          <div id="ttGridMsg" class="status-msg"></div>
+        </div>
+
+        <hr class="sep" />
+        <h4 data-en="Additional Timetable Notes" data-ml="കൂടുതൽ ടൈംടേബിൾ വിവരങ്ങൾ">Additional Timetable Notes</h4>
+        <div id="timetableView" class="muted" style="white-space:pre-wrap; line-height:1.6;">ടൈംടേബിൾ ഇതുവരെ ചേർത്തിട്ടില്ല.</div>
+        <div id="timetableAdminBox" class="hidden" style="margin-top:10px;">
+          <textarea id="timetableInput" rows="4" placeholder="Write general timetable notes or exam timings..."></textarea>
+          <button class="secondary btn-auto" id="saveTimetableBtn" type="button" style="margin-top:8px;" data-en="Save Notes" data-ml="നോട്ട്സ് സേവ് ചെയ്യുക">Save Notes</button>
+          <div id="timetableMsg" class="status-msg"></div>
+        </div>
+      </div>
+
+      <!-- TAB: RESULTS & INTERNAL MARKS -->
+      <div class="card tab-panel hidden" id="resultsTab">
+        <h3 data-en="Results & Internal Marks" data-ml="റിസൾട്ടും ഇന്റേണൽ മാർക്കുകളും">Results &amp; Internal Marks</h3>
+        <div id="resultStatusBox" class="notice-item">Status: Checking...</div>
+        <div class="row" style="margin-top:10px;">
+          <a href="https://results.uoc.ac.in/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;"><button class="secondary" type="button">Calicut University Results ↗</button></a>
+          <a href="https://student.uoc.ac.in/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;"><button class="outline" type="button">Student Portal ↗</button></a>
+        </div>
+        <hr class="sep" />
+        <h4 data-en="Register Number Result Lookup" data-ml="രജിസ്റ്റർ നമ്പർ റിസൾട്ട് പരിശോധന">Register Number Result Lookup</h4>
+        <div class="row">
+          <input id="resultRegInput" placeholder="Register Number / Result Code" />
+          <button id="checkResultBtn" type="button" data-en="Check Result" data-ml="റിസൾട്ട് നോക്കുക">Check Result</button>
+        </div>
+        <div id="resultOutput" style="margin-top:10px;"></div>
+
+        <hr class="sep" />
+        <h4 data-en="Internal & Assignment Marks" data-ml="ഇന്റേണൽ / അസൈൻമെന്റ് മാർക്കുകൾ">Internal &amp; Assignment Marks</h4>
+        <div id="marksAdminBox" class="hidden" style="margin-bottom:12px;">
+          <div class="row">
+            <select id="markBatch">
+              <option value="F1">F1</option>
+              <option value="F2">F2</option>
+              <option value="F3">F3</option>
+            </select>
+            <input id="markStuName" list="attStuList" placeholder="Student Name" />
+            <input id="markSem" placeholder="Semester (e.g. Sem 1)" />
+            <input id="markSubject" placeholder="Subject (e.g. Arabic Grammar)" />
+            <input id="markObtained" type="number" min="0" step="0.5" placeholder="Mark Got" />
+            <input id="markMax" type="number" min="1" step="0.5" placeholder="Max Mark (e.g. 20)" />
+          </div>
+          <button type="button" id="saveMarkBtn" class="btn-auto secondary" style="margin-top:8px;" data-en="Add / Save Mark" data-ml="മാർക്ക് സേവ് ചെയ്യുക">Add / Save Mark</button>
+          <div id="markMsg" class="status-msg"></div>
+        </div>
+        <div id="internalMarksView" class="muted">No internal marks published yet.</div>
+      </div>
+
+      <!-- TAB: SYLLABUS & STUDY MATERIALS -->
+      <div class="card tab-panel hidden" id="syllabusTab">
+        <div class="card-head">
+          <h3 data-en="Syllabus & Study Materials" data-ml="സിലബസും സ്റ്റഡി മെറ്റീരിയലുകളും">Syllabus &amp; Study Materials</h3>
+          <select id="matFilterBatch" style="width:auto; padding:6px 10px; font-size:13px;">
+            <option value="ALL">All Batches</option>
+            <option value="F1">F1</option>
+            <option value="F2">F2</option>
+            <option value="F3">F3</option>
+          </select>
+        </div>
+
+        <div id="matAdminBox" class="hidden teacher-notice-box">
+          <h4 data-en="Add Notes / PDF / Question Paper" data-ml="നോട്ട്സ് / PDF / ചോദ്യപ്പേപ്പർ ചേർക്കുക">Add Notes / PDF / Question Paper</h4>
+          <div class="row">
+            <select id="matBatch">
+              <option value="All">All Batches</option>
+              <option value="F1">F1</option>
+              <option value="F2">F2</option>
+              <option value="F3">F3</option>
+            </select>
+            <select id="matType">
+              <option value="Notes">Notes</option>
+              <option value="Syllabus">Syllabus</option>
+              <option value="Question Paper">Question Paper</option>
+              <option value="Assignment">Assignment</option>
+            </select>
+            <input id="matTitle" placeholder="Title (e.g. Nahw Unit 1 Notes)" />
+            <input id="matSem" placeholder="Semester / Subject" />
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <input id="matLink" placeholder="Google Drive / PDF Link (https://...)" />
+            <button type="button" id="addMaterialBtn" data-en="Add Material" data-ml="ചേർക്കുക">Add Material</button>
+          </div>
+          <div id="matMsg" class="status-msg"></div>
+        </div>
+
+        <div id="materialsList" class="muted">No study materials added yet.</div>
+
+        <hr class="sep" />
+        <h4 data-en="General Syllabus Notes" data-ml="സിലബസ് കുറിപ്പ്">General Syllabus Notes</h4>
+        <div id="syllabusTabView" class="muted" style="white-space:pre-wrap; line-height:1.6;">Not added yet.</div>
+        <div id="syllabusTabAdminBox" class="hidden" style="margin-top:10px;">
+          <textarea id="syllabusTabInput" rows="5" placeholder="Write general syllabus details..."></textarea>
+          <button class="secondary btn-auto" id="saveSyllabusBtn" type="button" style="margin-top:8px;" data-en="Save Syllabus" data-ml="സിലബസ് സേവ് ചെയ്യുക">Save Syllabus</button>
+          <div id="syllabusTabMsg" class="status-msg"></div>
+        </div>
+      </div>
+
+      <!-- TAB: FEES -->
+      <div class="card tab-panel hidden" id="feesTab">
+        <h3 data-en="Fees & Payment Status" data-ml="ഫീസും പേയ്‌മെന്റ് സ്റ്റാറ്റസും">Fees &amp; Payment Status</h3>
+        <div id="myFeeStatusBox" class="hidden" style="margin-bottom:14px;"></div>
+
+        <div id="feeAdminBox" class="hidden teacher-notice-box">
+          <h4 data-en="Update Student Fee Record" data-ml="വിദ്യാർത്ഥിയുടെ ഫീസ് വിവരം അപ്‌ഡേറ്റ് ചെയ്യുക">Update Student Fee Record</h4>
+          <div class="row">
+            <select id="feeBatch">
+              <option value="F1">F1</option>
+              <option value="F2">F2</option>
+              <option value="F3">F3</option>
+            </select>
+            <input id="feeStuName" list="attStuList" placeholder="Student Name" />
+            <select id="feeStatus">
+              <option value="Paid">Paid (അടച്ചു)</option>
+              <option value="Partial">Partial (ഭാഗികം)</option>
+              <option value="Pending">Pending (ബാക്കി)</option>
+            </select>
+            <input id="feeAmount" type="number" min="0" placeholder="Amount / Balance (₹)" />
+            <input id="feeDueDate" type="date" />
+            <input id="feeNote" placeholder="Note / Receipt No (optional)" />
+          </div>
+          <button type="button" id="saveFeeRecordBtn" class="btn-auto secondary" style="margin-top:8px;" data-en="Save Fee Status" data-ml="ഫീസ് സേവ് ചെയ്യുക">Save Fee Status</button>
+          <div id="feeRecordMsg" class="status-msg"></div>
+          <div id="allFeeRecordsList" style="margin-top:12px;"></div>
+        </div>
+
+        <hr class="sep" />
+        <h4 data-en="Fee Structure & Payment Instructions" data-ml="ഫീസ് ഘടനയും വിവരങ്ങളും">Fee Structure &amp; Payment Instructions</h4>
+        <div id="feesTabView" class="muted" style="white-space:pre-wrap; line-height:1.6;">Not added yet.</div>
+        <div id="feesTabAdminBox" class="hidden" style="margin-top:10px;">
+          <textarea id="feesTabInput" rows="5" placeholder="Write fee structure, due dates, UPI / bank details..."></textarea>
+          <button class="secondary btn-auto" id="saveFeesBtn" type="button" style="margin-top:8px;" data-en="Save Fee Info" data-ml="ഫീസ് വിവരം സേവ് ചെയ്യുക">Save Fee Info</button>
+          <div id="feesTabMsg" class="status-msg"></div>
+        </div>
+      </div>
+
+      <!-- TAB: PROGRAMS & TEAMS -->
+      <div class="card tab-panel hidden" id="arabicDayTab">
+        <div class="card-head">
+          <h3 data-en="Teams & Live Leaderboard" data-ml="ടീമുകളും ലൈവ് സ്കോർബോർഡും">Teams &amp; Live Leaderboard</h3>
+        </div>
+        <p class="muted small" data-en="Students can join their team directly. Scores update live!" data-ml="വിദ്യാർത്ഥികൾക്ക് തങ്ങളുടെ ടീമിൽ നേരിട്ട് ചേരാം. സ്കോറുകൾ ലൈവായി അപ്‌ഡേറ്റ് ആകും.">
+          Students can join their team directly. Scores update live!
+        </p>
+        <div id="teamsSpace" class="team-grid"></div>
+        <div id="teamJoinMsg" class="status-msg"></div>
+
+        <hr class="sep" />
+        <h3 data-en="College Programs & Competitions" data-ml="കോളേജ് പ്രോഗ്രാമുകളും മത്സരങ്ങളും">College Programs &amp; Competitions</h3>
+        <div id="programsSummary" class="stat-grid" style="margin-bottom:12px;"></div>
+        <div id="programsList" class="muted">Loading programs...</div>
+
+        <hr class="sep" />
+        <div id="arabicGroupDisplay" class="notice-item">Checking group link...</div>
+        <div id="arabicGroupAdminBox" class="hidden" style="margin-top:10px;">
+          <div class="row">
+            <input id="arabicGroupLink" placeholder="Optional Program Group Link (https://...)" />
+            <button class="secondary" id="saveGroupLinkBtn" type="button">Save Group Link</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Custom Tab Panels injected here -->
+      <div id="customTabPanels"></div>
+
+      <!-- TAB: ADMIN PANEL (fully restored & accessible!) -->
+      <div class="card tab-panel hidden" id="adminTab">
+        <div class="card-head">
+          <h3 data-en="Admin Control Panel" data-ml="അഡ്മിൻ കൺട്രോൾ പാനൽ">Admin Control Panel</h3>
+          <span class="badge admin">ADMIN</span>
+        </div>
+
+        <div class="adm-subtabs" id="adminSubTabs">
+          <button type="button" class="adm-subtab-btn active" data-adm="adm_notices">Notices</button>
+          <button type="button" class="adm-subtab-btn" data-adm="adm_programs">Programs &amp; Teams</button>
+          <button type="button" class="adm-subtab-btn" data-adm="adm_results">Results</button>
+          <button type="button" class="adm-subtab-btn" data-adm="adm_tabs">Custom Tabs</button>
+          <button type="button" class="adm-subtab-btn" data-adm="adm_settings">Staff &amp; Logo</button>
+          <button type="button" class="adm-subtab-btn" data-adm="adm_logs">Logs &amp; Resets</button>
+        </div>
+
+        <!-- Admin Notices -->
+        <div class="adm-sec-panel" id="adm_notices">
+          <h4>Publish Direct Notice / Exam Date / Leave</h4>
+          <div class="row">
+            <select id="noticeTarget">
+              <option value="All">All Batches (എല്ലാവർക്കും)</option>
+              <option value="F1">F1 Only</option>
+              <option value="F2">F2 Only</option>
+              <option value="F3">F3 Only</option>
+            </select>
+            <input id="noticeTitle" placeholder="Title (e.g. F3 Exam Timetable / Holiday)" />
+          </div>
+          <textarea id="noticeBody" rows="3" placeholder="Details (വിവരങ്ങൾ)..." style="margin-top:8px;"></textarea>
+          <button id="postNoticeBtn" class="btn-auto" type="button" style="margin-top:8px;">Publish Notice</button>
+        </div>
+
+        <!-- Admin Programs & Teams -->
+        <div class="adm-sec-panel hidden" id="adm_programs">
+          <h4>Add Program</h4>
+          <div class="row">
+            <input id="progTitleInput" placeholder="Program Name (e.g. Quran Recitation)" />
+            <select id="progCategoryInput">
+              <option value="On-Stage">On-Stage</option>
+              <option value="Off-Stage">Off-Stage</option>
+              <option value="General">General</option>
+            </select>
+            <input id="progDateInput" placeholder="Date / Time (e.g. Dec 18 - 10 AM)" />
+            <input id="progMaxInput" type="number" min="1" placeholder="Max Participants (optional)" />
+          </div>
+          <div class="row-tight" style="margin-top:8px;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:13.5px; font-weight:600; cursor:pointer;">
+              <input id="progSelfJoinInput" type="checkbox" checked style="width:auto;" />
+              Allow Students to Self-Register
+            </label>
+            <button id="addProgramBtn" class="btn-auto" type="button">Add Program</button>
+          </div>
+
+          <hr class="sep" />
+          <h4>Add Participant (Respects Max Limit)</h4>
+          <div class="row">
+            <select id="partProgSelect"><option value="">Select Program</option></select>
+            <input id="partNameInput" list="attStuList" placeholder="Participant Name" />
+            <input id="partBatchInput" placeholder="Batch / Team (e.g. F2 / Ar-Raad)" />
+            <button class="secondary" id="addParticipantBtn" type="button">Add Participant</button>
+          </div>
+
+          <hr class="sep" />
+          <h4>Update Program Winners</h4>
+          <div class="row">
+            <select id="winProgSelect"><option value="">Select Program</option></select>
+            <input id="win1Input" placeholder="1st Place" />
+            <input id="win2Input" placeholder="2nd Place" />
+            <input id="win3Input" placeholder="3rd Place" />
+          </div>
+          <button type="button" id="saveWinnersBtn" class="btn-auto secondary" style="margin-top:8px;">Save Winners</button>
+
+          <hr class="sep" />
+          <h4>Team Points &amp; Members</h4>
+          <div class="row">
+            <select id="teamScoreSelect">
+              <option value="ar_raad">Team Ar-Raad</option>
+              <option value="al_barq">Team Al-Barq</option>
+            </select>
+            <input id="teamScoreInput" type="number" min="0" placeholder="Total Points" />
+            <button type="button" id="saveTeamScoreBtn" class="secondary">Update Score</button>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <select id="adminTeamSelect">
+              <option value="ar_raad">Team Ar-Raad</option>
+              <option value="al_barq">Team Al-Barq</option>
+            </select>
+            <input id="adminTeamMemberName" list="attStuList" placeholder="Member Name" />
+            <input id="adminTeamMemberBatch" placeholder="Batch (F1 / F2 / F3)" />
+            <button class="secondary" id="adminAddTeamMemberBtn" type="button">Add Member</button>
+          </div>
+        </div>
+
+        <!-- Admin Results -->
+        <div class="adm-sec-panel hidden" id="adm_results">
+          <h4>Result Status &amp; University Portal Link</h4>
+          <div class="row">
+            <select id="resPublished">
+              <option value="false">Not Published Yet</option>
+              <option value="true">Published</option>
+            </select>
+            <input id="resPortalUrl" placeholder="University Result URL (https://...)" />
+            <button id="saveResultMetaBtn" type="button">Update Result Status</button>
+          </div>
+          <hr class="sep" />
+          <h4>Individual Result Note</h4>
+          <div class="row">
+            <input id="resRegAdmin" placeholder="Register Number / Code" />
+            <input id="resSummaryAdmin" placeholder="Summary (e.g. Passed - A Grade)" />
+            <button class="secondary" id="saveSingleResultBtn" type="button">Save Result</button>
+          </div>
+        </div>
+
+        <!-- Admin Custom Tabs -->
+        <div class="adm-sec-panel hidden" id="adm_tabs">
+          <h4>Create New Portal Tab</h4>
+          <p class="muted small">Add custom sections like Library, Hostel, Exam Cell, etc.</p>
+          <div class="row">
+            <input id="newTabTitle" placeholder="Tab Name" />
+            <select id="newTabTarget">
+              <option value="All">All Batches</option>
+              <option value="F1">F1 Only</option>
+              <option value="F2">F2 Only</option>
+              <option value="F3">F3 Only</option>
+            </select>
+          </div>
+          <textarea id="newTabBody" rows="3" placeholder="Content / Details..." style="margin-top:8px;"></textarea>
+          <div class="row" style="margin-top:8px;">
+            <input id="newTabLink" placeholder="Optional Link (https://...)" />
+            <button id="createTabBtn" type="button">Add New Tab</button>
+          </div>
+          <div id="adminCustomTabsList" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- Admin Staff & Logo -->
+        <div class="adm-sec-panel hidden" id="adm_settings">
+          <h4>College Staff Invite Code (Security)</h4>
+          <p class="muted small">New Teachers / Class Teachers / Principal must enter this code when creating their account. Stored securely as a SHA-256 hash.</p>
+          <div class="row">
+            <input id="staffCodeInput" type="password" placeholder="New Staff Invite Code (min 4 chars)" />
+            <button class="secondary" id="saveStaffCodeBtn" type="button">Save Staff Code</button>
+          </div>
+          <div id="staffAccountsList" style="margin-top:14px;"></div>
+
+          <hr class="sep" />
+          <h4>College Logo</h4>
+          <p class="muted small">Default logo is loaded from <code>./assets/logo.jpg</code>. Enter a custom <code>https://</code> URL only if overriding.</p>
+          <div class="row">
+            <input id="logoUrlInput" placeholder="Optional custom logo URL (https://...)" />
+            <button class="secondary" id="saveLogoBtn" type="button">Update Logo</button>
+            <button class="outline" id="resetLogoBtn" type="button">Reset Default Logo</button>
+          </div>
+
+          <div class="alert-info" style="margin-top:16px;">
+            Security Tip: Import the included <code>database.rules.json</code> into Firebase Console → Realtime Database → Rules, and consider migrating student/staff login to Firebase Authentication in the future for maximum protection.
+          </div>
+        </div>
+
+        <!-- Admin Logs & Resets -->
+        <div class="adm-sec-panel hidden" id="adm_logs">
+          <h4>Login Logs</h4>
+          <div id="adminSummary" class="muted" style="margin-bottom:8px;">Loading...</div>
+          <div class="table-wrap" id="adminLogsWrap"></div>
+          <hr class="sep" />
+          <h4>Pending PIN Reset Requests</h4>
+          <div id="adminResetWrap" class="muted">Loading...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./assets/app.js"></script>
+</body>
+</html>
