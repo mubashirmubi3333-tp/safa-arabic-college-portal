@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#294b46" />
+  <meta name="theme-color" content="#44142C" />
   <meta name="description" content="Safa Arabic College Student, Teachers & Admin Portal — Notices, Attendance, Timetable, Results, Syllabus, Fees & College Programs." />
   <title>Safa Arabic College Portal</title>
   <link rel="icon" id="faviconLink" type="image/jpeg" href="./assets/logo.jpg" />
@@ -113,7 +113,14 @@
       <div class="liquid-inner-clip">
         <div class="liquid-bg-track">
           <svg class="liquid-bg-svg" viewBox="0 0 1500 68" preserveAspectRatio="none">
-            <path d="M0,0 L692,0 C705,0 710,7 716,19 C724,35 735,40 750,40 C765,40 776,35 784,19 C790,7 795,0 808,0 L1500,0 L1500,68 L0,68 Z" fill="#182e2b" />
+            <defs>
+              <linearGradient id="liquidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#44142C" />
+                <stop offset="55%" stop-color="#240d1b" />
+                <stop offset="100%" stop-color="#0C0C14" />
+              </linearGradient>
+            </defs>
+            <path d="M0,0 L692,0 C705,0 710,7 716,19 C724,35 735,40 750,40 C765,40 776,35 784,19 C790,7 795,0 808,0 L1500,0 L1500,68 L0,68 Z" fill="url(#liquidGrad)" />
           </svg>
         </div>
       </div>
@@ -350,12 +357,6 @@
       </div>
 
       <div id="loginMsg" class="status-msg" role="alert"></div>
-
-      <div class="role-switcher" aria-label="Switch login portal">
-        <a class="role-pill-link" id="roleLinkStudent" href="./?role=student" data-en="Student" data-ml="വിദ്യാർത്ഥി">Student</a>
-        <a class="role-pill-link" id="roleLinkTeacher" href="./?role=teacher" data-en="Teachers" data-ml="അധ്യാപകർ">Teachers</a>
-        <a class="role-pill-link" id="roleLinkAdmin" href="./?role=admin" data-en="Admin" data-ml="അഡ്മിൻ">Admin</a>
-      </div>
     </section>
 
     <!-- PORTAL SECTION -->
@@ -373,7 +374,7 @@
       </div>
 
       <div class="search-bar-wrap" id="portalSearchWrap">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3d5653" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-left:4px;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#642444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0; margin-left:4px;">
           <circle cx="11" cy="11" r="7"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>

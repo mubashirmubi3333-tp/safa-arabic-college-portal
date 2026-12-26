@@ -465,11 +465,6 @@ function showRoleLogin(role) {
     const el = $(id);
     if (el) el.classList.toggle("hidden", r !== role);
   });
-  const pillMap = { student: "roleLinkStudent", teacher: "roleLinkTeacher", admin: "roleLinkAdmin" };
-  Object.entries(pillMap).forEach(([r, id]) => {
-    const el = $(id);
-    if (el) el.classList.toggle("active", r === role);
-  });
   setMsg("loginMsg", "");
 }
 

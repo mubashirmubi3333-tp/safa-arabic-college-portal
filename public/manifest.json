@@ -4,8 +4,8 @@
   "description": "Student, Teacher & Admin Portal for Safa Arabic College, Pookkattiri (Affiliated to University of Calicut).",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#c8d8d2",
-  "theme_color": "#294b46",
+  "background_color": "#E4E4EC",
+  "theme_color": "#44142C",
   "orientation": "portrait-primary",
   "icons": [
     {
