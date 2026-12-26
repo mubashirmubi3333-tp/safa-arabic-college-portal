@@ -1899,8 +1899,234 @@ if ($("materialsList")) {
 }
 
 /* --------------------------------------------------------------------------
-   18. Fees Tracker
+   18. Fees Tracker & 3D Thermal Billing Machine Receipt
    -------------------------------------------------------------------------- */
+const DEFAULT_FEE_ITEMS = [
+  { label: "Admission Fee", amount: "" },
+  { label: "Semester / Tuition Fee", amount: "" },
+  { label: "Exam Fee", amount: "" }
+];
+
+let feeBuilderItems = DEFAULT_FEE_ITEMS.map((it) => ({ ...it }));
+
+function formatINR(num) {
+  const n = Number(num || 0);
+  if (Number.isNaN(n)) return "0";
+  return n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+}
+
+function getBuilderTotal() {
+  return feeBuilderItems.reduce((sum, it) => {
+    const val = Number(it.amount);
+    return sum + (val > 0 && !Number.isNaN(val) ? val : 0);
+  }, 0);
+}
+
+function generateReceiptNo() {
+  const year = new Date().getFullYear();
+  const count = Object.keys(cachedFeeRecords || {}).length + 1;
+  return `SAC-${year}-${String(count).padStart(3, "0")}`;
+}
+
+function syncFeePaidDefault() {
+  const status = $("feeStatus")?.value || "Paid";
+  const paidEl = $("feePaidAmount");
+  if (!paidEl) return;
+  const total = getBuilderTotal();
+  if (status === "Paid") paidEl.value = total > 0 ? String(total) : "";
+  else if (status === "Pending") paidEl.value = "0";
+}
+
+function renderFeeItemsBuilder() {
+  const wrap = $("feeItemsBuilder");
+  const totalEl = $("feeTotalCalc");
+  if (!wrap) return;
+
+  wrap.innerHTML = "";
+  feeBuilderItems.forEach((it, idx) => {
+    const row = document.createElement("div");
+    row.className = "fee-item-edit-row";
+
+    const lbl = document.createElement("input");
+    lbl.type = "text";
+    lbl.placeholder = "Fee Name (e.g. Admission Fee)";
+    lbl.value = it.label;
+    lbl.oninput = () => {
+      feeBuilderItems[idx].label = lbl.value;
+    };
+
+    const amt = document.createElement("input");
+    amt.type = "number";
+    amt.min = "0";
+    amt.step = "1";
+    amt.placeholder = "₹ Amount";
+    amt.value = it.amount;
+    amt.oninput = () => {
+      feeBuilderItems[idx].amount = amt.value;
+      const tot = getBuilderTotal();
+      if (totalEl) totalEl.textContent = `₹${formatINR(tot)}`;
+      if ($("feeStatus")?.value === "Paid" && $("feePaidAmount")) {
+        $("feePaidAmount").value = tot > 0 ? String(tot) : "";
+      }
+    };
+
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "danger btn-sm";
+    rm.style.padding = "7px 0";
+    rm.textContent = "×";
+    rm.title = "Remove fee item";
+    rm.onclick = () => {
+      if (feeBuilderItems.length <= 1) {
+        feeBuilderItems = [{ label: "", amount: "" }];
+      } else {
+        feeBuilderItems.splice(idx, 1);
+      }
+      renderFeeItemsBuilder();
+    };
+
+    row.appendChild(lbl);
+    row.appendChild(amt);
+    row.appendChild(rm);
+    wrap.appendChild(row);
+  });
+
+  const total = getBuilderTotal();
+  if (totalEl) totalEl.textContent = `₹${formatINR(total)}`;
+}
+
+function buildThermalReceiptHTML(rec, options = {}) {
+  const isPreview = Boolean(options.isPreview);
+  const logoSrc = $("headerLogoImg")?.getAttribute("src") || DEFAULT_LOGO_SRC;
+  const status = rec.status || "Paid";
+  const statusKey = status === "Paid" ? "paid" : (status === "Partial" ? "partial" : "pending");
+  const statusLabel = status === "Paid"
+    ? "PAYMENT SUCCESSFUL"
+    : (status === "Partial" ? "PARTIAL PAYMENT" : "FEE PENDING");
+
+  const items = Array.isArray(rec.items) && rec.items.length
+    ? rec.items.filter((i) => i && i.label && Number(i.amount) > 0)
+    : [{ label: "College Fee", amount: Number(rec.amount || 0) }];
+
+  const total = rec.totalAmount !== undefined && rec.totalAmount !== ""
+    ? Number(rec.totalAmount)
+    : items.reduce((s, i) => s + Number(i.amount || 0), 0);
+
+  const paid = rec.paidAmount !== undefined && rec.paidAmount !== ""
+    ? Number(rec.paidAmount)
+    : (status === "Paid" ? total : 0);
+
+  const balance = Math.max(0, total - paid);
+  const heroAmount = status === "Paid" ? paid : (status === "Partial" ? paid : total);
+  const displayDate = rec.dueDate || todayDateStr();
+  const method = rec.method || "UPI";
+  const receiptNo = rec.receiptNo || "SAC-2026-001";
+
+  return `
+    <div class="printer-stage">
+      ${isPreview ? `<div class="rcpt-test-ribbon">TEST PREVIEW — Not saved to database yet</div>` : ""}
+      <div class="printer-body" aria-hidden="true">
+        <div class="printer-slot-recess"></div>
+      </div>
+      <div class="printer-feed-mask">
+        <div class="printer-paper">
+          <div class="rcpt-top">
+            <div>
+              <div class="rcpt-status-label ${statusKey}">${escapeHtml(statusLabel)}</div>
+              <div class="rcpt-hero-amount">₹${escapeHtml(formatINR(heroAmount))}</div>
+              <div class="rcpt-submeta">${escapeHtml(displayDate)} • ${escapeHtml(method)} (${escapeHtml(status.toUpperCase())})</div>
+            </div>
+            <div class="rcpt-logo-ring">
+              <img src="${escapeHtml(logoSrc)}" alt="Safa Arabic College" />
+            </div>
+          </div>
+
+          <div class="rcpt-college-strip">
+            <strong>SAFA ARABIC COLLEGE</strong>
+            Affiliated to University of Calicut<br />
+            Pookkattiri, Valanchery, Malappuram
+          </div>
+
+          <div class="rcpt-meta-grid">
+            <div class="rcpt-kv"><span>Receipt No.</span><strong>${escapeHtml(receiptNo)}</strong></div>
+            <div class="rcpt-kv"><span>Student Name</span><strong>${escapeHtml(rec.name || "Student")}</strong></div>
+            <div class="rcpt-kv"><span>Batch</span><strong>${escapeHtml(rec.batch || "—")}</strong></div>
+            ${rec.semester ? `<div class="rcpt-kv"><span>Semester</span><strong>${escapeHtml(rec.semester)}</strong></div>` : ""}
+          </div>
+
+          <div class="rcpt-items">
+            ${items.map((it) => `
+              <div class="rcpt-item-row">
+                <span>${escapeHtml(it.label)}</span>
+                <span>₹${escapeHtml(formatINR(it.amount))}</span>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="rcpt-totals">
+            <div class="rcpt-total-row">
+              <span>Total Fee</span>
+              <span>₹${escapeHtml(formatINR(total))}</span>
+            </div>
+            ${status !== "Paid" ? `
+              <div class="rcpt-total-row">
+                <span>Paid</span>
+                <span>₹${escapeHtml(formatINR(paid))}</span>
+              </div>
+            ` : ""}
+            <div class="rcpt-grand-total ${status === "Paid" ? "" : "pending"}">
+              <span>${status === "Paid" ? "TOTAL PAID" : "BALANCE DUE"}</span>
+              <span>₹${escapeHtml(formatINR(status === "Paid" ? paid : balance))}</span>
+            </div>
+          </div>
+
+          ${rec.note ? `<div style="margin-top:8px; font-size:11.5px; color:#554f40; text-align:center;">${escapeHtml(rec.note)}</div>` : ""}
+          <div class="rcpt-footer-msg">
+            THANK YOU • OFFICIAL FEE RECEIPT
+          </div>
+        </div>
+      </div>
+
+      <div class="rcpt-actions">
+        <button type="button" class="outline btn-sm" data-rcpt-act="replay">↻ Replay Print</button>
+        <button type="button" class="secondary btn-sm" data-rcpt-act="print">🖨️ Print / Save PDF</button>
+        ${options.showClose ? `<button type="button" class="outline btn-sm" data-rcpt-act="close">✕ Close</button>` : ""}
+      </div>
+    </div>
+  `;
+}
+
+function wireReceiptActionButtons(container) {
+  if (!container) return;
+  container.onclick = (e) => {
+    const btn = e.target.closest("button[data-rcpt-act]");
+    if (!btn) return;
+    const act = btn.dataset.rcptAct;
+    if (act === "replay") {
+      const paper = container.querySelector(".printer-paper");
+      if (paper) {
+        paper.style.animation = "none";
+        void paper.offsetWidth; // trigger reflow to restart print animation
+        paper.style.animation = "";
+      }
+    } else if (act === "print") {
+      window.print();
+    } else if (act === "close") {
+      container.classList.add("hidden");
+      container.innerHTML = "";
+    }
+  };
+}
+
+function showAdminReceiptPreview(rec, isPreview = false) {
+  const box = $("adminReceiptPreviewBox");
+  if (!box) return;
+  box.innerHTML = buildThermalReceiptHTML(rec, { isPreview, showClose: true });
+  box.classList.remove("hidden");
+  wireReceiptActionButtons(box);
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 function renderFees() {
   const myBox = $("myFeeStatusBox");
   const allWrap = $("allFeeRecordsList");
@@ -1909,23 +2135,13 @@ function renderFees() {
     const myKey = currentSession.userKey || "";
     const rec = cachedFeeRecords[myKey];
     if (!rec) {
-      myBox.innerHTML = `<div class="notice-item">നിങ്ങളുടെ വ്യക്തിഗത ഫീസ് വിവരം ഇതുവരെ ചേർത്തിട്ടില്ല.</div>`;
+      myBox.innerHTML = `<div class="notice-item">നിങ്ങളുടെ വ്യക്തിഗത ഫീസ് രസീത് ഇതുവരെ ചേർത്തിട്ടില്ല.</div>`;
     } else {
-      const isPaid = rec.status === "Paid";
-      myBox.innerHTML = `<div class="receipt-wrap">
-        <div class="receipt-slot"></div>
-        <div class="receipt-bill">
-          <div style="text-align:center; font-size:11.5px; letter-spacing:.08em; color:#d8b58d; font-weight:700; margin-bottom:8px;">SAFA ARABIC COLLEGE • FEE RECEIPT</div>
-          <div class="receipt-line"><span>Student</span><strong>${escapeHtml(currentSession.name)} (${escapeHtml(currentSession.batch)})</strong></div>
-          <div class="receipt-line"><span>Status</span><strong>${escapeHtml(rec.status)}</strong></div>
-          ${rec.dueDate ? `<div class="receipt-line"><span>Due Date</span><span>${escapeHtml(rec.dueDate)}</span></div>` : ""}
-          ${rec.note ? `<div class="receipt-line"><span>Note / Receipt</span><span>${escapeHtml(rec.note)}</span></div>` : ""}
-          <div class="receipt-total${isPaid ? "" : " pending"}">
-            <span>${isPaid ? "PAID" : "AMOUNT / BALANCE"}</span>
-            <span>${rec.amount !== undefined && rec.amount !== "" ? "₹" + escapeHtml(rec.amount) : "—"}</span>
-          </div>
-        </div>
-      </div>`;
+      myBox.innerHTML = buildThermalReceiptHTML(
+        { name: currentSession.name, batch: currentSession.batch, ...rec },
+        { isPreview: false, showClose: false }
+      );
+      wireReceiptActionButtons(myBox);
     }
   }
 
@@ -1934,14 +2150,22 @@ function renderFees() {
     allWrap.innerHTML = entries.length
       ? entries.map(([k, r]) => {
           const cls = r.status === "Paid" ? "ok" : (r.status === "Partial" ? "amber" : "warn");
+          const tot = r.totalAmount !== undefined && r.totalAmount !== "" ? r.totalAmount : (r.amount || 0);
           return `<div class="list-row">
-            <div>
+            <div style="flex:1; min-width:170px;">
               <strong>${escapeHtml(r.name || k)}</strong> <span class="badge">${escapeHtml(r.batch || "")}</span>
-              <div class="muted small">₹${escapeHtml(r.amount || 0)}${r.dueDate ? " • Due: " + escapeHtml(r.dueDate) : ""}${r.note ? " • " + escapeHtml(r.note) : ""}</div>
+              ${r.semester ? `<span class="muted small"> • ${escapeHtml(r.semester)}</span>` : ""}
+              <div class="muted small">
+                ₹${escapeHtml(formatINR(tot))}
+                ${r.receiptNo ? " • " + escapeHtml(r.receiptNo) : ""}
+                ${r.dueDate ? " • " + escapeHtml(r.dueDate) : ""}
+              </div>
             </div>
             <div class="row-tight">
               <span class="badge ${cls}">${escapeHtml(r.status)}</span>
-              <button type="button" class="danger btn-sm" data-del-fee="${escapeHtml(k)}">×</button>
+              <button type="button" class="outline btn-sm" data-view-fee="${escapeHtml(k)}">Receipt</button>
+              <button type="button" class="secondary btn-sm" data-edit-fee="${escapeHtml(k)}">Edit</button>
+              <button type="button" class="danger btn-sm" data-del-fee="${escapeHtml(k)}">Delete</button>
             </div>
           </div>`;
         }).join("")
@@ -1949,35 +2173,136 @@ function renderFees() {
   }
 }
 
+function collectFeeFormRecord() {
+  const batch = $("feeBatch")?.value || "F1";
+  const name = $("feeStuName")?.value.trim() || "Student Name";
+  const semester = $("feeSemester")?.value || "Fourth Semester";
+  const status = $("feeStatus")?.value || "Paid";
+  const method = $("feeMethod")?.value || "UPI";
+  const receiptNo = $("feeReceiptNo")?.value.trim() || generateReceiptNo();
+  const dueDate = $("feeDueDate")?.value || todayDateStr();
+  const note = $("feeNote")?.value.trim() || "";
+
+  const items = feeBuilderItems
+    .map((it) => ({ label: String(it.label || "").trim(), amount: Number(it.amount || 0) }))
+    .filter((it) => it.label && it.amount > 0 && !Number.isNaN(it.amount));
+
+  const totalAmount = items.reduce((s, it) => s + it.amount, 0);
+  const rawPaid = $("feePaidAmount")?.value;
+  let paidAmount = rawPaid !== "" && rawPaid !== undefined ? Number(rawPaid) : (status === "Paid" ? totalAmount : 0);
+  if (Number.isNaN(paidAmount) || paidAmount < 0) paidAmount = 0;
+
+  return {
+    name,
+    batch,
+    semester,
+    status,
+    method,
+    receiptNo,
+    dueDate,
+    note,
+    items,
+    totalAmount,
+    paidAmount,
+    amount: status === "Paid" ? String(paidAmount) : String(Math.max(0, totalAmount - paidAmount))
+  };
+}
+
+function resetFeeForm() {
+  if ($("feeStuName")) $("feeStuName").value = "";
+  if ($("feeReceiptNo")) $("feeReceiptNo").value = "";
+  if ($("feeDueDate")) $("feeDueDate").value = todayDateStr();
+  if ($("feePaidAmount")) $("feePaidAmount").value = "";
+  if ($("feeNote")) $("feeNote").value = "";
+  if ($("feeStatus")) $("feeStatus").value = "Paid";
+  feeBuilderItems = DEFAULT_FEE_ITEMS.map((it) => ({ ...it }));
+  renderFeeItemsBuilder();
+}
+
+renderFeeItemsBuilder();
+if ($("feeDueDate") && !$("feeDueDate").value) $("feeDueDate").value = todayDateStr();
+if ($("addFeeItemRowBtn")) {
+  $("addFeeItemRowBtn").onclick = () => {
+    feeBuilderItems.push({ label: "", amount: "" });
+    renderFeeItemsBuilder();
+  };
+}
+if ($("feeStatus")) $("feeStatus").onchange = syncFeePaidDefault;
+if ($("clearFeeFormBtn")) $("clearFeeFormBtn").onclick = resetFeeForm;
+
+if ($("previewFeeReceiptBtn")) {
+  $("previewFeeReceiptBtn").onclick = () => {
+    const rec = collectFeeFormRecord();
+    if (!rec.items.length) {
+      rec.items = [
+        { label: "Admission Fee", amount: 1500 },
+        { label: "Semester / Tuition Fee", amount: 4000 },
+        { label: "Exam Fee", amount: 1000 }
+      ];
+      rec.totalAmount = 6500;
+      rec.paidAmount = rec.status === "Pending" ? 0 : (rec.status === "Partial" ? 3000 : 6500);
+    }
+    showAdminReceiptPreview(rec, true);
+    toast("Test receipt printing! (Not saved to database)");
+  };
+}
+
 if ($("saveFeeRecordBtn")) {
   $("saveFeeRecordBtn").onclick = async () => {
     if (!isAdmin()) return;
-    const batch = $("feeBatch").value;
-    const name = $("feeStuName").value.trim();
-    if (!name) return setMsg("feeRecordMsg", "Student Name നൽകുക.", "err");
-    const stuKey = await resolveStudentKeyForUI(batch, name);
-    await set(ref(db, `feeRecords/${stuKey}`), {
-      name,
-      batch,
-      status: $("feeStatus").value,
-      amount: $("feeAmount").value.trim(),
-      dueDate: $("feeDueDate").value,
-      note: $("feeNote").value.trim(),
-      updatedAt: new Date().toISOString()
-    });
-    $("feeStuName").value = "";
-    $("feeAmount").value = "";
-    $("feeNote").value = "";
-    setMsg("feeRecordMsg", "ഫീസ് വിവരം സേവ് ചെയ്തു!", "ok");
-    toast("Fee record updated!", "ok");
+    const rawName = $("feeStuName").value.trim();
+    if (!rawName) return setMsg("feeRecordMsg", "Student Name നൽകുക.", "err");
+    const rec = collectFeeFormRecord();
+    if (!rec.items.length) {
+      return setMsg("feeRecordMsg", "കുറഞ്ഞത് ഒരു Fee Item-ഉം തുകയും (₹) നൽകുക.", "err");
+    }
+    const stuKey = await resolveStudentKeyForUI(rec.batch, rawName);
+    const payload = { ...rec, name: rawName, updatedAt: new Date().toISOString() };
+    await set(ref(db, `feeRecords/${stuKey}`), payload);
+    setMsg("feeRecordMsg", "ഫീസ് രസീത് സേവ് ചെയ്തു! താഴെ നിന്ന് എപ്പോൾ വേണമെങ്കിലും Edit / Delete ചെയ്യാം.", "ok");
+    toast("Fee receipt saved!", "ok");
+    showAdminReceiptPreview(payload, false);
+    resetFeeForm();
   };
 }
+
 if ($("allFeeRecordsList")) {
   $("allFeeRecordsList").onclick = async (e) => {
-    const btn = e.target.closest("button[data-del-fee]");
-    if (!btn || !isAdmin()) return;
-    await set(ref(db, `feeRecords/${btn.dataset.delFee}`), null);
-    toast("Fee record removed.", "ok");
+    if (!isAdmin()) return;
+    const viewBtn = e.target.closest("button[data-view-fee]");
+    if (viewBtn) {
+      const rec = cachedFeeRecords[viewBtn.dataset.viewFee];
+      if (rec) showAdminReceiptPreview(rec, false);
+      return;
+    }
+    const editBtn = e.target.closest("button[data-edit-fee]");
+    if (editBtn) {
+      const rec = cachedFeeRecords[editBtn.dataset.editFee];
+      if (!rec) return;
+      if ($("feeBatch")) $("feeBatch").value = rec.batch || "F1";
+      if ($("feeStuName")) $("feeStuName").value = rec.name || "";
+      if ($("feeSemester") && rec.semester) $("feeSemester").value = rec.semester;
+      if ($("feeStatus")) $("feeStatus").value = rec.status || "Paid";
+      if ($("feeMethod") && rec.method) $("feeMethod").value = rec.method;
+      if ($("feeReceiptNo")) $("feeReceiptNo").value = rec.receiptNo || "";
+      if ($("feeDueDate")) $("feeDueDate").value = rec.dueDate || todayDateStr();
+      if ($("feePaidAmount")) $("feePaidAmount").value = rec.paidAmount !== undefined ? String(rec.paidAmount) : "";
+      if ($("feeNote")) $("feeNote").value = rec.note || "";
+      feeBuilderItems = Array.isArray(rec.items) && rec.items.length
+        ? rec.items.map((it) => ({ label: it.label || "", amount: it.amount !== undefined ? String(it.amount) : "" }))
+        : [{ label: "College Fee", amount: String(rec.totalAmount || rec.amount || "") }];
+      renderFeeItemsBuilder();
+      $("feeAdminBox")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      toast(`Loaded ${rec.name}'s fee record for editing.`);
+      return;
+    }
+    const delBtn = e.target.closest("button[data-del-fee]");
+    if (delBtn) {
+      const rec = cachedFeeRecords[delBtn.dataset.delFee];
+      if (!confirm(`Delete fee receipt for "${rec?.name || "this student"}"?`)) return;
+      await set(ref(db, `feeRecords/${delBtn.dataset.delFee}`), null);
+      toast("Fee record deleted.", "ok");
+    }
   };
 }
 

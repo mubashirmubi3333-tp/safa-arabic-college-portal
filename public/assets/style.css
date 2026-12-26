@@ -1505,52 +1505,295 @@ tbody tr:last-child td {
 }
 
 /* ==========================================================================
-   Animated Fee Receipt Bill (preserved from student.html)
+   3D Thermal Billing Machine & Sliding Fee Receipt
    ========================================================================== */
-.receipt-wrap {
-  margin-bottom: 16px;
-  overflow: hidden;
+.printer-stage {
+  max-width: 400px;
+  margin: 8px auto 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
-.receipt-slot {
-  height: 14px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #a87f54, #f5e2ba, #9b7047);
-  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.22);
+
+.printer-body {
+  width: 100%;
+  max-width: 390px;
+  height: 44px;
+  border-radius: 14px 14px 10px 10px;
+  background: linear-gradient(
+    180deg,
+    #fffdf7 0%,
+    #f6edd8 24%,
+    #e5cfa5 60%,
+    #c69e63 88%,
+    #9f7841 100%
+  );
+  box-shadow:
+    0 10px 22px rgba(32, 24, 12, 0.22),
+    inset 0 2px 3px rgba(255, 255, 255, 0.9),
+    inset 0 -3px 5px rgba(95, 65, 22, 0.35);
   position: relative;
-  z-index: 2;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 5px;
 }
-.receipt-bill {
-  background: #14211d;
-  color: #f4f7f5;
-  margin: -6px 8px 0;
-  padding: 16px;
-  border-radius: 0 0 14px 14px;
-  border: 1px solid rgba(216, 181, 141, 0.35);
-  transform: translateY(-100%);
-  animation: billSlideDown 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+.printer-slot-recess {
+  width: 90%;
+  height: 11px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2d2111 0%, #5c4322 65%, #3a2a14 100%);
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.7),
+    0 1px 0 rgba(255, 244, 214, 0.6);
 }
-@keyframes billSlideDown {
-  from { transform: translateY(-100%); opacity: 0.25; }
-  to { transform: translateY(0); opacity: 1; }
+
+.printer-feed-mask {
+  width: 90%;
+  margin-top: -8px;
+  overflow: hidden;
+  padding: 0 8px 26px;
+  position: relative;
+  z-index: 3;
 }
-.receipt-line {
+
+.printer-paper {
+  background: linear-gradient(180deg, #eadcb6 0%, #fbf4e0 7%, #fffaf0 48%, #f8f0d8 100%);
+  color: #2d2a22;
+  padding: 20px 18px 20px;
+  font-family: "Inter", "Noto Sans Malayalam", system-ui, sans-serif;
+  box-shadow:
+    0 10px 22px rgba(28, 22, 10, 0.14),
+    inset 0 12px 14px -10px rgba(72, 52, 20, 0.42);
+  position: relative;
+  transform: translateY(-102%);
+  animation: paperPrintOut 1.35s cubic-bezier(0.22, 0.85, 0.28, 1) forwards;
+}
+
+/* Crisp serrated zig-zag thermal paper bottom edge (teeth pointing down) */
+.printer-paper::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 10px;
+  background:
+    linear-gradient(135deg, #f8f0d8 50%, transparent 50%),
+    linear-gradient(225deg, #f8f0d8 50%, transparent 50%);
+  background-size: 14px 14px;
+  background-position: 0 0;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 4px 3px rgba(28, 22, 10, 0.12));
+}
+
+@keyframes paperPrintOut {
+  0% { transform: translateY(-102%); }
+  18% { transform: translateY(-82%); }
+  36% { transform: translateY(-60%); }
+  58% { transform: translateY(-34%); }
+  80% { transform: translateY(-12%); }
+  100% { transform: translateY(0%); }
+}
+
+.rcpt-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px dashed rgba(68, 56, 36, 0.26);
+}
+
+.rcpt-status-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #067647;
+}
+
+.rcpt-status-label.partial { color: #9a5b13; }
+.rcpt-status-label.pending { color: #b42318; }
+
+.rcpt-hero-amount {
+  font-size: 28px;
+  font-weight: 900;
+  color: #1f2a24;
+  line-height: 1.15;
+  margin: 3px 0 4px;
+  letter-spacing: -0.02em;
+}
+
+.rcpt-submeta {
+  font-size: 11px;
+  color: #6b6352;
+  font-weight: 600;
+}
+
+.rcpt-logo-ring {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #294b46;
+  padding: 3px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.rcpt-logo-ring img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.rcpt-college-strip {
+  text-align: center;
+  padding: 8px 0;
+  border-bottom: 1px dashed rgba(68, 56, 36, 0.22);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: #554f40;
+}
+
+.rcpt-college-strip strong {
+  display: block;
+  font-size: 12px;
+  color: #1b3430;
+  letter-spacing: 0.04em;
+}
+
+.rcpt-meta-grid {
+  padding: 8px 0;
+  border-bottom: 1px dashed rgba(68, 56, 36, 0.22);
+  font-size: 12.5px;
+}
+
+.rcpt-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.rcpt-kv span:first-child { color: #6d6554; white-space: nowrap; }
+.rcpt-kv strong { color: #1b2824; text-align: right; }
+
+.rcpt-items {
+  padding: 8px 0;
+  border-bottom: 1.5px dashed rgba(68, 56, 36, 0.26);
+}
+
+.rcpt-item-row {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  padding: 6px 0;
-  border-bottom: 1px dashed rgba(255, 255, 255, 0.16);
-  font-size: 13.5px;
+  padding: 4px 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
-.receipt-total {
+
+.rcpt-totals {
+  padding-top: 8px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rcpt-total-row {
   display: flex;
   justify-content: space-between;
-  margin-top: 10px;
-  font-weight: 800;
-  font-size: 16px;
-  color: #4ade80;
+  padding: 4px 0;
 }
-.receipt-total.pending {
-  color: #fbbf24;
+
+.rcpt-grand-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1.5px solid #2d2a22;
+  font-size: 16px;
+  font-weight: 900;
+  color: #1b3430;
+}
+
+.rcpt-grand-total.pending { color: #9a5b13; }
+
+.rcpt-footer-msg {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #6b6352;
+}
+
+.rcpt-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.rcpt-test-ribbon {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--amber-bg);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Admin Itemized Fee Builder */
+.fee-items-wrap {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid var(--border);
+}
+
+.fee-item-edit-row {
+  display: grid;
+  grid-template-columns: 1fr 120px 38px;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+}
+
+.fee-total-preview {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-strong);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--accent-dark);
+}
+
+@media print {
+  body * { visibility: hidden !important; }
+  .printer-paper, .printer-paper * { visibility: visible !important; }
+  .printer-paper {
+    position: fixed !important;
+    top: 20px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 340px !important;
+    box-shadow: none !important;
+    animation: none !important;
+  }
 }
 
 /* ==========================================================================
