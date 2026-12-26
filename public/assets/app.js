@@ -505,6 +505,20 @@ const ADM_ORDER = [
   "adm_logs"
 ];
 
+const LIQUID_TABS = ["noticesTab", "attendanceTab", "timetableTab", "resultsTab", "arabicDayTab"];
+
+function syncLiquidNav(tabId) {
+  const nav = $("liquidBottomNav");
+  if (!nav) return;
+  const idx = LIQUID_TABS.indexOf(tabId);
+  if (idx > -1) {
+    nav.style.setProperty("--active-idx", String(idx));
+    nav.classList.remove("no-bubble");
+  } else {
+    nav.classList.add("no-bubble");
+  }
+}
+
 function activateTab(tabId) {
   if (tabId === "adminTab" && !(currentSession && currentSession.isAdmin)) {
     tabId = "noticesTab";
@@ -516,6 +530,7 @@ function activateTab(tabId) {
   document.querySelectorAll(".tab-panel").forEach((p) => {
     p.classList.toggle("hidden", p.id !== tabId);
   });
+  syncLiquidNav(tabId);
   if (tabId === "adminTab") activateAdminSubTab(activeAdmId);
   document.body.classList.remove("menu-open");
 }
